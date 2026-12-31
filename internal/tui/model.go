@@ -266,10 +266,6 @@ type Model struct {
 	// are NOT padded — the wrap is applied at the View() boundary.
 	outerPadLR int
 
-	// updatePrompt is the four-button modal surfaced when the hourly checker
-	// finds that main has new commits. Inactive until updateAvailableMsg fires.
-	updatePrompt UpdatePrompt
-
 	// state groups, embedded so fields stay m.<name>: see model_*.go
 	turnState
 	flushState

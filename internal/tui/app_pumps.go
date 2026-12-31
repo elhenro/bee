@@ -271,4 +271,7 @@ func (m Model) waitWarn() tea.Cmd {
 }
 
 // warningFadeCmd fires once after warningTTL to clear the displayed line.
-func warningFadeCmd() tea.Cmd { return tickAfter(warningTTL, warningFadeMsg{}) }
+func warningFadeCmd() tea.Cmd { return warningFadeAfter(warningTTL) }
+
+// warningFadeAfter arms the clear tick for a custom-lived notice.
+func warningFadeAfter(d time.Duration) tea.Cmd { return tickAfter(d, warningFadeMsg{}) }

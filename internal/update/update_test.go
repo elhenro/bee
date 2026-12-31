@@ -82,16 +82,14 @@ func TestProbe_BuildAheadOfMainNotAvailable(t *testing.T) {
 	}
 }
 
-func TestProbe_HeadFallback(t *testing.T) {
+// a build whose commit GitHub doesn't know (local-only ahead commit) must not
+// be told to update: installing main would downgrade it.
+func TestProbe_UnknownSHANotAvailable(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch {
-		case strings.Contains(r.URL.Path, "/compare/"):
-			http.NotFound(w, r)
-		case strings.Contains(r.URL.Path, "/commits/main"):
-			_ = json.NewEncoder(w).Encode(map[string]string{"sha": "abc1234567890abcdef0123456789abcdef01234"})
-		default:
+		if !strings.Contains(r.URL.Path, "/compare/") {
 			t.Errorf("unexpected path %q", r.URL.Path)
 		}
+		http.NotFound(w, r)
 	}))
 	defer srv.Close()
 
@@ -103,11 +101,8 @@ func TestProbe_HeadFallback(t *testing.T) {
 	if err != nil {
 		t.Fatalf("probe: %v", err)
 	}
-	if !info.Available() {
-		t.Fatalf("want available; got %+v", info)
-	}
-	if info.ShortSHA != "abc1234" {
-		t.Errorf("short = %q, want abc1234", info.ShortSHA)
+	if info.Available() {
+		t.Fatalf("unknown local sha must not flag an update; got %+v", info)
 	}
 }
 
@@ -123,12 +118,7 @@ func TestProbe_DevSkipped(t *testing.T) {
 
 func TestProbe_SameCommitNotAvailable(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch {
-		case strings.Contains(r.URL.Path, "/compare/"):
-			http.NotFound(w, r)
-		case strings.Contains(r.URL.Path, "/commits/main"):
-			_ = json.NewEncoder(w).Encode(map[string]string{"sha": "deadbee1234567890abcdef0123456789abcdef0"})
-		}
+		http.NotFound(w, r)
 	}))
 	defer srv.Close()
 	old := httpClient.Transport

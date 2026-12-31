@@ -52,21 +52,18 @@ func RunSeededAsker(ctx context.Context, eng *loop.Engine, reg *commands.Registr
 	if m.asker != nil {
 		m.asker.SetProgram(p)
 	}
-	// hourly background probe of the bee repo's main branch. Off when:
-	//   - the build wasn't tagged with a real commit (Commit == "" or "dev")
-	//   - cfg.UpdateCheck == "off"
-	// First probe fires 15s after launch, then once per interval. Findings
-	// flow back as updateAvailableMsg (mode "ask") or updateAppliedMsg
-	// (mode "auto") through p.Send.
+	// hourly background probe of the bee repo's main branch. Off when the
+	// build wasn't tagged with a real commit (Commit == "" or "dev") or
+	// cfg.UpdateCheck == "off". Findings warn once via the notice strip; the
+	// user applies updates explicitly with `bee update`.
 	checkerCtx, cancelChecker := context.WithCancel(ctx)
 	defer cancelChecker()
 	if eng != nil {
-		setUpdateMode(eng.Cfg.UpdateCheck)
 		startUpdateChecker(checkerCtx, p, updateCheckConfig{
-			mode:     updateMode,
 			repo:     eng.Cfg.UpdateRepo,
 			branch:   eng.Cfg.UpdateBranch,
 			interval: time.Hour,
+			disabled: eng.Cfg.UpdateCheck == "off",
 		})
 	}
 	_, err := p.Run()

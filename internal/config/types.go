@@ -218,10 +218,10 @@ type Config struct {
 	Vision VisionConfig `toml:"vision"`
 
 	// UpdateCheck gates the hourly upstream-update probe.
-	//   "ask"  — probe and surface a modal when main has new commits (default)
-	//   "auto" — probe and apply silently (notice surfaces via warn line)
-	//   "off"  — no probe, no prompt
-	// Picked from the modal's four buttons; persists across launches.
+	//   "ask" (or any value except "off") — probe and show a non-blocking
+	//        notice when main has new commits (default)
+	//   "off" — no probe, no notice
+	// Applying is always manual: run `bee update`.
 	UpdateCheck string `toml:"update_check"`
 
 	// UpdateRepo lets forks point the probe at a different GitHub repo.

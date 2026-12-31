@@ -74,6 +74,8 @@ func main() {
 		runCron(os.Args[2:])
 	case "doctor":
 		runDoctor(os.Args[2:])
+	case "update":
+		runUpdate()
 	case "bench":
 		runBench(os.Args[2:])
 	case "waggle":
@@ -142,6 +144,7 @@ usage:
   bee zzz --gc [--gc-max-age <d>] [--gc-keep <n>]  prune terminal runs + bg sessions
   bee cron ls|run <name>|daemon      scheduled jobs from [[cron.jobs]] in config
   bee doctor [--json]       preflight: dirs, sandbox, provider creds
+  bee update                install the latest bee from upstream main
   bee bench [flags]         score a task suite against the configured model
   bee waggle [ls|gc]        list or curate crystallized procedure memory
   bee explore <target>      trace a file/symbol/concept and print a markdown map

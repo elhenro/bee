@@ -100,9 +100,6 @@ func (m Model) View() string {
 	if m.askModel.Active {
 		return m.padFrameLR(overlayCenter(frame, m.askModel.View(), m.width))
 	}
-	if m.updatePrompt.Active {
-		return m.padFrameLR(overlayCenter(frame, m.updatePrompt.View(), m.width))
-	}
 	// palette, atpicker, picker, history all render inline above the input in
 	// renderBottomBar — no extra overlay needed for any picker-style flow.
 	// panes below replace the live region while open and hug their content.

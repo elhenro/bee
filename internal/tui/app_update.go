@@ -144,9 +144,6 @@ func (m Model) Update(msg tea.Msg) (resultModel tea.Model, resultCmd tea.Cmd) {
 		if cmd, ok := claimModal(&m.askModel, msg); ok {
 			return m, cmd
 		}
-		if cmd, ok := claimModal(&m.updatePrompt, msg); ok {
-			return m, cmd
-		}
 	}
 	// a human-blocked wait is not a model stall: keep the watchdog clock fresh
 	// while a prompt that blocks the engine is up.
@@ -177,8 +174,6 @@ type modal[T any] interface {
 	isActive() bool
 	Update(tea.Msg) (T, tea.Cmd)
 }
-
-func (p UpdatePrompt) isActive() bool { return p.Active }
 
 // claimModal feeds msg to the modal at *p when it is active.
 func claimModal[T modal[T]](p *T, msg tea.Msg) (cmd tea.Cmd, claimed bool) {

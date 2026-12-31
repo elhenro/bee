@@ -86,13 +86,9 @@ type compactFlow struct {
 	queuedMidCompact string
 }
 
-// updateState is the self-update prompt bookkeeping, embedded in Model.
+// updateState is self-update notice bookkeeping, embedded in Model.
 type updateState struct {
-	// updateSeenSession suppresses re-prompts for the remainder of this
-	// session after the user picks "later". Re-checking still happens — the
-	// gate is between probe + show, not between probe + skip.
+	// updateSeenSession suppresses repeated warnings for the remainder of
+	// this session; the probe keeps running but skips the notice.
 	updateSeenSession bool
-	// updateApplying flags an in-flight install subprocess so the user can't
-	// trigger a second one before the first finishes.
-	updateApplying bool
 }

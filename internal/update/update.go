@@ -65,10 +65,10 @@ func Probe(ctx context.Context, repo, branch, currentSHA string) (Info, error) {
 	case err != nil:
 		return Info{}, err
 	case status == http.StatusNotFound:
-		// unknown sha (e.g. local-only commit, squash-merged history) — can't
-		// compare. Fall back to a head-of-branch probe so we still detect when
-		// main has clearly moved past us.
-		return probeHead(ctx, repo, branch, currentSHA)
+		// unknown sha (local-only commit, squashed history) — GitHub can't
+		// order it against the branch. Do not claim an update: a local build
+		// ahead of main would be wrongly prompted to downgrade.
+		return Info{CurrentSHA: currentSHA, Repo: repo, Branch: branch}, nil
 	case status != http.StatusOK:
 		return Info{}, fmt.Errorf("github: status %d", status)
 	}
@@ -86,32 +86,6 @@ func Probe(ctx context.Context, repo, branch, currentSHA string) (Info, error) {
 		info.ShortSHA = shortSHA(info.LatestSHA)
 	}
 	return info, nil
-}
-
-// probeHead is the fallback when /compare can't resolve the current sha.
-// Returns Ahead=1 with the branch tip when local sha doesn't match HEAD.
-func probeHead(ctx context.Context, repo, branch, currentSHA string) (Info, error) {
-	var body struct {
-		SHA string `json:"sha"`
-	}
-	status, err := githubGet(ctx, repo, "commits/"+branch, &body)
-	if err != nil {
-		return Info{}, err
-	}
-	if status != http.StatusOK {
-		return Info{}, fmt.Errorf("github head: status %d", status)
-	}
-	if body.SHA == "" || strings.HasPrefix(body.SHA, currentSHA) || strings.HasPrefix(currentSHA, body.SHA) {
-		return Info{CurrentSHA: currentSHA, Repo: repo, Branch: branch}, nil
-	}
-	return Info{
-		CurrentSHA: currentSHA,
-		LatestSHA:  body.SHA,
-		ShortSHA:   shortSHA(body.SHA),
-		Ahead:      1,
-		Repo:       repo,
-		Branch:     branch,
-	}, nil
 }
 
 // githubGet fetches repos/<repo>/<path> from the GitHub API. out is decoded

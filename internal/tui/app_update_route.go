@@ -175,10 +175,6 @@ func (m Model) route(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 	case updateAvailableMsg:
 		return m.onUpdateAvailable(msg)
-	case updateDecisionMsg:
-		return m.onUpdateDecision(msg)
-	case updateAppliedMsg:
-		return m.onUpdateApplied(msg)
 
 	case openHiveMsg:
 		return m.onOpenHive(msg)
