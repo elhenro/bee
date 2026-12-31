@@ -132,7 +132,10 @@ build_from_source() {
         src="$tmpdir/src"
     fi
     sha=$(git -C "$src" rev-parse --short HEAD 2>/dev/null || echo dev)
-    (cd "$src" && go build -trimpath -ldflags "-s -w -X main.commit=$sha" -tags browser -o "$dest" ./cmd/bee) || err "go build failed"
+    tag=$(git -C "$src" describe --tags --exact-match 2>/dev/null || true)
+    ldflags="-s -w -X main.commit=$sha"
+    [ -n "$tag" ] && ldflags="$ldflags -X main.version=$tag"
+    (cd "$src" && go build -trimpath -ldflags "$ldflags" -tags browser -o "$dest" ./cmd/bee) || err "go build failed"
 }
 
 install_binary() {

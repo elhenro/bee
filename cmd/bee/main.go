@@ -33,7 +33,7 @@ func init() {
 //
 //	go build -ldflags="-X main.version=$TAG -X main.commit=$SHA"
 var (
-	version = "0.1.1"
+	version = "dev"
 	commit  = "dev"
 )
 
