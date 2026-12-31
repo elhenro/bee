@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"strings"
 	"testing"
 )
@@ -139,12 +140,12 @@ func TestInstallCommand_UsesConfiguredRepoAndBranch(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := "curl -fsSL https://raw.githubusercontent.com/me/bee-fork/release/1.x/install.sh | sh"
+	want := "curl -fsSL https://raw.githubusercontent.com/me/bee-fork/release/1.x/install.sh | BEE_UPDATE=1 sh"
 	if got != want {
 		t.Errorf("got %q\nwant %q", got, want)
 	}
 	up, err := installCommand("", "")
-	if err != nil || up != "curl -fsSL "+InstallURL+" | sh" || InstallCommandFor("", "") != up {
+	if err != nil || up != "curl -fsSL "+InstallURL+" | BEE_UPDATE=1 sh" || InstallCommandFor("", "") != up {
 		t.Errorf("defaults must stay upstream: %q, %v", up, err)
 	}
 }
@@ -174,5 +175,26 @@ func TestInstallCommand_RejectsUnsafeTargets(t *testing.T) {
 	}
 	if got := InstallCommandFor("me/bee;x", "main"); strings.Contains(got, "curl") {
 		t.Errorf("invalid target must not render a command: %q", got)
+	}
+}
+
+func TestApplyForTargetsRunningBinaryDir(t *testing.T) {
+	dir := runningBinaryDir()
+	if dir == "" {
+		t.Skip("cannot resolve running executable")
+	}
+	bin := t.TempDir()
+	// fake sh records which install dir the updater asked for
+	if err := os.WriteFile(bin+"/sh", []byte("#!/bin/sh\nprintf '%s|%s' \"$BEE_INSTALL_DIR\" \"$BEE_UPDATE\"\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", bin)
+	t.Setenv("BEE_INSTALL_DIR", "")
+	out, err := ApplyFor(context.Background(), "elhenro/bee", "main")
+	if err != nil {
+		t.Fatalf("ApplyFor: %v (%s)", err, out)
+	}
+	if string(out) != dir+"|1" {
+		t.Fatalf("installer env = %q, want %q", out, dir+"|1")
 	}
 }

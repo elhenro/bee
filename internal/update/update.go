@@ -5,8 +5,7 @@
 // separated:
 //
 //   - Probe — cheap HTTP call, no side effects, safe to run on a timer.
-//   - Apply — spawns the installer subprocess; only invoked from a user
-//     decision in the modal.
+//   - Apply — spawns the installer subprocess; only invoked by `bee update`.
 package update
 
 import (
@@ -14,7 +13,9 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"os"
 	"os/exec"
+	"path/filepath"
 	"regexp"
 	"strings"
 	"time"
@@ -148,22 +149,47 @@ func installCommand(repo, branch string) (string, error) {
 	if !repoRe.MatchString(repo) || !branchRe.MatchString(branch) || strings.Contains(branch, "..") {
 		return "", fmt.Errorf("update: refusing install from repo %q branch %q", repo, branch)
 	}
-	return "curl -fsSL https://raw.githubusercontent.com/" + repo + "/" + branch + "/install.sh | sh", nil
+	return "curl -fsSL https://raw.githubusercontent.com/" + repo + "/" + branch + "/install.sh | BEE_UPDATE=1 sh", nil
 }
 
 // ApplyFor runs the installer of repo's branch (what Probe checked; empty =
 // upstream) in a subprocess and returns its combined output. The installer
-// auto-detects platform, downloads the latest binary, and installs over the
-// current bee binary. Sudo is required when the install dir isn't writable,
-// so this call will FAIL in that case (no tty available inside the TUI), and
-// the caller is expected to surface a "run manually" hint with
-// InstallCommandFor.
+// auto-detects platform, downloads the latest binary, and installs into the
+// running binary's directory. Sudo is required when that dir isn't writable,
+// so this call fails in that case and the caller reports the manual command.
 func ApplyFor(ctx context.Context, repo, branch string) ([]byte, error) {
 	line, err := installCommand(repo, branch)
 	if err != nil {
 		return nil, err
 	}
-	return exec.CommandContext(ctx, "sh", "-c", line).CombinedOutput() //nolint:gosec // runs the generated install command
+	cmd := exec.CommandContext(ctx, "sh", "-c", line) //nolint:gosec // runs the generated install command
+	// Install over the binary running this update (e.g. ~/.local/bin) instead
+	// of the installer default /usr/local/bin, which may be a different copy
+	// or require sudo. An explicit BEE_INSTALL_DIR wins.
+	env := os.Environ()
+	// update installs the latest branch source, not the last tagged release
+	// the probe does not compare against.
+	env = append(env, "BEE_UPDATE=1")
+	if os.Getenv("BEE_INSTALL_DIR") == "" {
+		if dir := runningBinaryDir(); dir != "" {
+			env = append(env, "BEE_INSTALL_DIR="+dir)
+		}
+	}
+	cmd.Env = env
+	return cmd.CombinedOutput()
+}
+
+// runningBinaryDir resolves the directory of the current executable, following
+// symlinks so a linked binary updates its real target.
+func runningBinaryDir() string {
+	exe, err := os.Executable()
+	if err != nil || exe == "" {
+		return ""
+	}
+	if resolved, err := filepath.EvalSymlinks(exe); err == nil {
+		exe = resolved
+	}
+	return filepath.Dir(exe)
 }
 
 // InstallCommandFor returns the shell one-liner the user can paste outside bee

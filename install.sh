@@ -120,8 +120,10 @@ build_from_source() {
     log "building from source with $(go version)"
     tmpdir=$(mktemp -d)
     trap 'rm -rf "$tmpdir"' EXIT
-    # use the current checkout if we're inside one, else clone
-    if [ -f ./go.mod ] && grep -q "module github.com/elhenro/bee" ./go.mod 2>/dev/null; then
+    # use the current checkout if we're inside one, else clone. BEE_UPDATE=1
+    # (set by `bee update`) always clones upstream so a stale/dirty local
+    # checkout cannot shadow the latest main.
+    if [ "${BEE_UPDATE:-0}" != "1" ] && [ -f ./go.mod ] && grep -q "module github.com/elhenro/bee" ./go.mod 2>/dev/null; then
         src=$(pwd)
     else
         has_cmd git || err "no checkout and 'git' not on PATH"
@@ -129,7 +131,7 @@ build_from_source() {
         git clone --depth=1 "https://github.com/${REPO}.git" "$tmpdir/src" >/dev/null
         src="$tmpdir/src"
     fi
-    (cd "$src" && go build -tags browser -o "$dest" ./cmd/bee) || err "go build failed"
+    (cd "$src" && go build -trimpath -ldflags "-s -w" -tags browser -o "$dest" ./cmd/bee) || err "go build failed"
 }
 
 install_binary() {
@@ -180,7 +182,10 @@ main() {
     esac
 
     tmpbin=$(mktemp)
-    if download_binary "$os" "$arch" "$tmpbin" 2>/dev/null; then
+    if [ "${BEE_UPDATE:-0}" = "1" ]; then
+        log "building latest ${REPO} main (BEE_UPDATE=1)"
+        build_from_source "$tmpbin"
+    elif download_binary "$os" "$arch" "$tmpbin" 2>/dev/null; then
         log "downloaded pre-built binary"
     else
         log "no pre-built release available, falling back to source build"
