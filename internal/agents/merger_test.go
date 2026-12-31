@@ -78,6 +78,25 @@ func newFixture(t *testing.T) *fixture {
 	return f
 }
 
+// degradeSandbox hides the sandbox helper from PATH so a verify command can
+// write outside its pristine checkout (the agent worktree, t.TempDir()). These
+// tests drive the merger state machine; confinement itself is covered in
+// internal/gate.
+func degradeSandbox(t *testing.T) {
+	t.Helper()
+	bin := t.TempDir()
+	for _, name := range []string{"sh", "git"} {
+		src, err := exec.LookPath(name)
+		if err != nil {
+			t.Skipf("%s not installed: %v", name, err)
+		}
+		if err := os.Symlink(src, filepath.Join(bin, name)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	t.Setenv("PATH", bin)
+}
+
 func (f *fixture) status(t *testing.T) bgreg.Status {
 	t.Helper()
 	s, err := bgreg.Read(testID)
@@ -190,6 +209,7 @@ func TestRepoGateFileWins(t *testing.T) {
 
 func TestHeadMovedDuringVerifyIsFreeBounce(t *testing.T) {
 	f := newFixture(t)
+	degradeSandbox(t)
 	mainBefore := git(t, f.repo, "rev-parse", "main")
 	sneak := "git -C " + f.wt + " -c user.name=x -c user.email=x@x commit --allow-empty -q -m sneaky"
 	res := TryMerge(context.Background(), f.repo, f.status(t), config.SwarmConfig{Verify: []string{sneak}})

@@ -17,6 +17,7 @@ import (
 // not re-run forever
 func TestPersistentFFFailureBlocksAfterHopBudget(t *testing.T) {
 	f := newFixture(t)
+	degradeSandbox(t)
 	git(t, f.repo, "switch", "-q", "-c", "other")
 	git(t, f.repo, "worktree", "add", "-q", filepath.Join(t.TempDir(), "mainwt"), "main")
 	counter := filepath.Join(t.TempDir(), "runs")

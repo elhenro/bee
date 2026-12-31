@@ -25,15 +25,6 @@ var mdLight = mdTheme{
 	comment: "#8B8996", op: "#65636F", tag: "#B02A45", del: "#C0203F", ins: "#0A7A4F",
 }
 
-//go:fix inline
-func sp(s string) *string { return new(s) }
-
-//go:fix inline
-func bp(b bool) *bool { return new(b) }
-
-//go:fix inline
-func up(u uint) *uint { return new(u) }
-
 // glamour style: no hashes on headings, inline code as colored text (no
 // slab), bare code blocks, zero document margin so our gutter owns the edge
 func markdownStyle(dark bool) ansi.StyleConfig {
@@ -50,7 +41,7 @@ func markdownStyle(dark bool) ansi.StyleConfig {
 		Paragraph: ansi.StyleBlock{},
 		BlockQuote: ansi.StyleBlock{
 			StylePrimitive: ansi.StylePrimitive{Color: new(t.subtle), Italic: new(true)},
-			Indent:         up(1),
+			Indent:         new(uint(1)),
 			IndentToken:    new("▎ "),
 		},
 		List: ansi.StyleList{LevelIndent: 2},
@@ -82,7 +73,7 @@ func markdownStyle(dark bool) ansi.StyleConfig {
 		CodeBlock: ansi.StyleCodeBlock{
 			StyleBlock: ansi.StyleBlock{
 				StylePrimitive: prim(t.body),
-				Margin:         up(2),
+				Margin:         new(uint(2)),
 			},
 			Chroma: &ansi.Chroma{
 				Comment:          ansi.StylePrimitive{Color: new(t.comment), Italic: new(true)},
