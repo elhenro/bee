@@ -56,6 +56,6 @@ func RenderRecipe(name string, c Candidate, scope Scope) (string, bool) {
 			Run:         cmds[i],
 		})
 	}
-	md, err := marshal(fm, "Crystallized route with shell steps. Auto-generated waggle: not replayed, not a model tool. Run as `bee "+name+"`; each step passes the approval gate.")
-	return md, err == nil
+	md := marshal(fm, "Crystallized route with shell steps. Auto-generated waggle: not replayed, not a model tool. Run as `bee "+name+"`; each step passes the approval gate.")
+	return md, true
 }

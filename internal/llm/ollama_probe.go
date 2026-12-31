@@ -40,7 +40,7 @@ func ollamaShow(ctx context.Context, client *http.Client, root, modelID string) 
 	if err != nil {
 		return out, fmt.Errorf("post %s: %w", url, err)
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	if resp.StatusCode >= 400 {
 		return out, fmt.Errorf("status %d", resp.StatusCode)
 	}

@@ -69,11 +69,11 @@ func (c *DrawilleCanvas) SetPixel(x, y int, on bool) {
 func (c *DrawilleCanvas) ToBraille() string {
 	var b strings.Builder
 	b.Grow((c.cellsW + 1) * c.cellsH)
-	for row := 0; row < c.cellsH; row++ {
+	for row := range c.cellsH {
 		if row > 0 {
 			b.WriteByte('\n')
 		}
-		for col := 0; col < c.cellsW; col++ {
+		for col := range c.cellsW {
 			b.WriteRune(brailleBase + rune(c.grid[row*c.cellsW+col]))
 		}
 	}

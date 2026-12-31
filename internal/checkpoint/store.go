@@ -74,7 +74,7 @@ func (s *Store) ensure() error {
 	if _, err := os.Stat(filepath.Join(s.gitDir, "HEAD")); err == nil {
 		return nil
 	}
-	if err := os.MkdirAll(s.gitDir, 0o755); err != nil {
+	if err := os.MkdirAll(s.gitDir, 0o750); err != nil {
 		return err
 	}
 	if _, err := s.run(os.Environ(), "init", "--bare", s.gitDir); err != nil {
@@ -89,10 +89,10 @@ func (s *Store) ensure() error {
 	}
 	// never snapshot the project's real .git; project .gitignore still applies.
 	excl := filepath.Join(s.gitDir, "info", "exclude")
-	if err := os.MkdirAll(filepath.Dir(excl), 0o755); err != nil {
+	if err := os.MkdirAll(filepath.Dir(excl), 0o750); err != nil {
 		return err
 	}
-	return os.WriteFile(excl, []byte("/.git/\n"), 0o644)
+	return os.WriteFile(excl, []byte("/.git/\n"), 0o600)
 }
 
 // env returns os.Environ with the shadow GIT_DIR/GIT_WORK_TREE forced on,
@@ -116,7 +116,7 @@ func (s *Store) git(args ...string) (string, error) {
 
 // run executes git with env, returning trimmed stdout; stderr only on failure.
 func (s *Store) run(env []string, args ...string) (string, error) {
-	cmd := exec.Command("git", args...)
+	cmd := exec.Command("git", args...) //nolint:gosec // args are internally constructed git subcommands
 	cmd.Env = env
 	var stdout, stderr bytes.Buffer
 	cmd.Stdout = &stdout

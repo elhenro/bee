@@ -13,7 +13,7 @@ func serve(t *testing.T, contentType, body string) string {
 		if contentType != "" {
 			w.Header().Set("Content-Type", contentType)
 		}
-		w.Write([]byte(body))
+		_, _ = w.Write([]byte(body))
 	}))
 	t.Cleanup(srv.Close)
 	return srv.URL

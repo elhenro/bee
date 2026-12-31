@@ -1,8 +1,9 @@
 package safety
 
-import "slices"
-
-import "regexp"
+import (
+	"regexp"
+	"slices"
+)
 
 // DangerousPattern flags commands that should prompt the user before running.
 // Distinct from hardline rules in shell.go which refuse outright. Match →

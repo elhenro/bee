@@ -79,7 +79,7 @@ func (t *Tool) Run(_ context.Context, in map[string]any) (tools.Result, error) {
 		}
 		b, err := json.MarshalIndent(out, "", "  ")
 		if err != nil {
-			return tools.Result{Content: err.Error(), IsError: true}, nil
+			return tools.Result{Content: err.Error(), IsError: true}, nil //nolint:nilerr // tool errors are returned in Result, not as Go errors
 		}
 		return tools.Result{Content: string(b)}, nil
 	}

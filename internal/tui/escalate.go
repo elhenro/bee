@@ -22,7 +22,7 @@ type EscalateModel struct {
 
 // NewEscalateModel returns a fresh, inactive picker.
 func NewEscalateModel(styles Styles) EscalateModel {
-	return EscalateModel{optionList: optionList{styles: &styles}}
+	return EscalateModel{styles: &styles}
 }
 
 // Show opens the picker for the given options. No-op when opts is empty so a

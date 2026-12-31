@@ -58,17 +58,11 @@ type Config struct {
 	// mark. Default true. Toggle via /settings; persists across launches.
 	ShowLoader bool `toml:"show_loader"`
 
-	// Figures shown on the busy row (and in the strip loader's readout).
+	// Figures shown on the busy row.
 	// Default true for in/out, false for rate.
 	ShowLoaderIn   bool `toml:"show_loader_in"`   // ↑ input tokens
 	ShowLoaderOut  bool `toml:"show_loader_out"`  // ↓ output tokens
 	ShowLoaderRate bool `toml:"show_loader_rate"` // avg tok/s throughput
-
-	// TutorialDone records that the user has finished or dismissed the
-	// first-run interactive walkthrough. false (default) shows the welcome
-	// gate on the next TUI start; set true to suppress it. Replay anytime
-	// with /tutorial. Persisted by the tutorial flow, not /settings.
-	TutorialDone bool `toml:"tutorial_done"`
 
 	// MaxIterations caps tool-use rounds per Run. 0 = unlimited (loop until the
 	// token-budget or read-only-stall guard fires). Defaults() seeds DefaultMaxIterations;
@@ -252,10 +246,8 @@ type TUIConfig struct {
 	StatusLine []string `toml:"status_line"`
 
 	// Loader picks the busy indicator while a turn runs. Empty or "spinner"
-	// (default) is one row with the clock and token figures; "strip" is the
-	// braille token stream, "phased" the pipeline that evolves with the wait,
-	// and a painter name (wave, comet, hex, ...) pins that animation. The
-	// BEE_LOADER environment variable overrides it.
+	// (default) is the busy-row spinner; any legacy style name pins the
+	// single-bee loader. The BEE_LOADER environment variable overrides it.
 	Loader string `toml:"loader"`
 }
 

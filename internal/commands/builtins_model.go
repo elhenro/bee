@@ -107,7 +107,7 @@ func runIterations(_ context.Context, args []string, s Side) (string, error) {
 	}
 	n, err := strconv.Atoi(strings.TrimSpace(args[0]))
 	if err != nil {
-		return "iterations: want a number (got " + quote(args[0]) + "); /iterations 0 for unlimited", nil
+		return "iterations: want a number (got " + quote(args[0]) + "); /iterations 0 for unlimited", nil //nolint:nilerr // parse error surfaced as command output
 	}
 	if n < 0 {
 		n = 0

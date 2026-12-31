@@ -55,24 +55,9 @@ func (m Model) onLoaderTick(msg loaderTickMsg) (tea.Model, tea.Cmd) {
 		}
 	}
 	m.loaderFrame++
-	// sample output throughput once per tick — drives particle density. Clamp
-	// to 0 so a partial reset on a tool boundary never yields a negative rate.
+	// sample output throughput once per tick. Clamp to 0 so a partial reset
+	// on a tool boundary never yields a negative rate.
 	d := max(m.turnOutChars-m.loaderSampleChars, 0)
-	m.loaderRate = d
-	// stall tracker for the busy-row dance: consecutive ticks with no output
-	// growth. Any growth resets it, so the form flips back to the round
-	// dance the moment tokens resume.
-	if d > 0 {
-		m.loaderStallFrames = 0
-	} else {
-		m.loaderStallFrames++
-	}
-	// EMA smooths the 1-tick flash when a provider flushes a large chunk
-	// into a single tick (or when hasThinkingBlock resets the rate between
-	// reasoning and answer). α=0.3 → ~3-tick rise time — fast enough to
-	// still feel responsive, slow enough to never balloon the particle
-	// count in a single frame.
-	m.loaderRateEMA = smoothLoaderRate(m.loaderRateEMA, d)
 	m.loaderSampleChars = m.turnOutChars
 	// sliding 10s window for the tok/s readout. Push a sample only when
 	// this tick actually produced chars, then drop anything older than 10s.
@@ -110,45 +95,4 @@ func (m Model) onCostTick(_ costTickMsg) (tea.Model, tea.Cmd) {
 	}
 	m.costFlashFrame++
 	return m, costTickCmd()
-}
-
-func (m Model) onIntroTick(_ introTickMsg) (tea.Model, tea.Cmd) {
-	if m.introActive {
-		// build frames on first tick when width is finally known. If width
-		// still hasn't arrived (initial WindowSizeMsg pending), just rearm.
-		if m.introFrames == nil {
-			if m.width <= 0 {
-				return m, introTickCmd()
-			}
-			m.introFrames = introFrames(m.introStyle, m.width)
-		}
-		m.introIdx++
-		if m.introIdx >= len(m.introFrames) {
-			m.introActive = false
-			m.introFrames = nil
-			m.introDone = true
-			m.introDoneFrame = 0
-		}
-		return m, introTickCmd()
-	}
-	// post-intro pulse: keep ticking until the bold-flash cycle settles,
-	// then push the banner to terminal scrollback so it stays anchored at
-	// the top of the conversation. Clearing introDone collapses the live
-	// region; the scrollback push adds the full placeholder block above, so
-	// the input bar stays vertically stable.
-	if m.introDone && m.introDoneFrame < introPulseFrames {
-		m.introDoneFrame++
-		if m.introDoneFrame < introPulseFrames {
-			return m, introTickCmd()
-		}
-		banner := renderIntroPlaceholder(m.width, introPulseFrames)
-		m.introDone = false
-		// intro anchored — surface the deferred first-run welcome gate now.
-		if m.tutorialPending {
-			m.tutorialPending = false
-			m.tutorial = tutorialState{active: true, phase: tutPhaseGate}
-		}
-		return m, m.scroll.print(banner)
-	}
-	return m, nil
 }

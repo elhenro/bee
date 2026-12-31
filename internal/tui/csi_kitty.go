@@ -89,7 +89,7 @@ func kittyLegacy(params string) ([]byte, bool) {
 		b = []byte{c}
 	case cp == 13 || cp == 9 || cp == 127:
 		b = []byte{byte(cp)}
-	case cp >= 32 && cp < 0x10ffff && !(cp >= 0xe000 && cp <= 0xf8ff) && utf8.ValidRune(rune(cp)):
+	case cp >= 32 && cp < 0x10ffff && (cp < 0xe000 || cp > 0xf8ff) && utf8.ValidRune(rune(cp)):
 		r := rune(cp)
 		if shift {
 			switch {
@@ -98,7 +98,7 @@ func kittyLegacy(params string) ([]byte, bool) {
 			case len(fields) > 2 && fields[2] != "":
 				// associated text carries the shifted character
 				t, ok := firstInt(fields[2])
-				if !ok {
+				if !ok || t < 0 || t > utf8.MaxRune {
 					return nil, false
 				}
 				r = rune(t)

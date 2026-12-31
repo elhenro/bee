@@ -85,6 +85,7 @@ type Usage struct {
 
 // Load reads and parses a fixture file.
 func Load(path string) (*File, error) {
+	//nolint:gosec // path is a caller-provided fixture file
 	b, err := os.ReadFile(path)
 	if err != nil {
 		return nil, fmt.Errorf("mockprov: read %s: %w", path, err)

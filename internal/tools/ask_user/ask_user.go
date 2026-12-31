@@ -75,7 +75,7 @@ func (t *Tool) Run(ctx context.Context, in map[string]any) (tools.Result, error)
 
 	ans, err := t.asker.Ask(ctx, q)
 	if err != nil {
-		return tools.Result{Content: "ask_user: " + err.Error(), IsError: true}, nil
+		return tools.Result{Content: "ask_user: " + err.Error(), IsError: true}, nil //nolint:nilerr // tool errors are returned in Result, not as Go errors
 	}
 	if ans.Dismissed {
 		return tools.Result{Content: "User dismissed the question without choosing. Proceed with your best judgement or ask again."}, nil

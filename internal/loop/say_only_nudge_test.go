@@ -13,7 +13,7 @@ import (
 func sayOnlyEngine(t *testing.T, scripts [][]llm.Event) *Engine {
 	t.Helper()
 	reg := tools.NewRegistry()
-	reg.Register(&stubTool{name: "bash", desc: "run", fn: func(ctx context.Context, in map[string]any) (tools.Result, error) {
+	_ = reg.Register(&stubTool{name: "bash", desc: "run", fn: func(ctx context.Context, in map[string]any) (tools.Result, error) {
 		return tools.Result{Content: "ok"}, nil
 	}})
 	eng, _ := newEngine(&jsonModeStub{stubProvider{scripts: scripts}}, reg)

@@ -79,5 +79,5 @@ func couldStartComment(run string, i int) bool {
 		return true
 	}
 	p := rune(run[i-1])
-	return !(p == '$' || p == '{' || (p < unicode.MaxASCII && (unicode.IsLetter(p) || unicode.IsDigit(p))))
+	return p != '$' && p != '{' && (p >= unicode.MaxASCII || (!unicode.IsLetter(p) && !unicode.IsDigit(p)))
 }

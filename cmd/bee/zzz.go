@@ -178,7 +178,7 @@ func runZzz(args []string) {
 	}
 	defer cleanup()
 	if c, ok := app.(*approval.Cache); ok {
-		defer c.Flush()
+		defer func() { _ = c.Flush() }()
 	}
 
 	runner := zzz.NewLoopRunner(eng)

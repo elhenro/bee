@@ -24,7 +24,6 @@ type stubRunner struct {
 	idx     int
 	dir     string
 	total   cost.Summary
-	tokens  int
 	marks   []bool // outcome marks, in order
 	prompts []string
 }

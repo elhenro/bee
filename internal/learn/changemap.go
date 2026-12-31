@@ -75,7 +75,7 @@ func plural(n int, one, many string) string {
 func run(ctx context.Context, cwd, bin string, args ...string) (string, bool) {
 	ctx, cancel := context.WithTimeout(ctx, toolTimeout)
 	defer cancel()
-	cmd := exec.CommandContext(ctx, bin, args...)
+	cmd := exec.CommandContext(ctx, bin, args...) //nolint:gosec // runs git with internally built args
 	cmd.Dir = cwd
 	var out bytes.Buffer
 	cmd.Stdout = &out

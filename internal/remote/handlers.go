@@ -17,7 +17,7 @@ func (s *Server) handleIndex(w http.ResponseWriter, r *http.Request) {
 	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	title := html.EscapeString(s.opts.Title)
-	fmt.Fprintf(w, indexHTML, title, title)
+	_, _ = fmt.Fprintf(w, indexHTML, title, title)
 }
 
 // validOrigin returns true when the Origin header is absent (non-browser client)
@@ -113,7 +113,7 @@ func (s *Server) handleSend(w http.ResponseWriter, r *http.Request) {
 	s.logf("done %d chars", len(final))
 
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(asst)
+	_ = json.NewEncoder(w).Encode(asst)
 }
 
 func (s *Server) handleEvents(w http.ResponseWriter, r *http.Request) {
@@ -155,5 +155,5 @@ func writeSSE(w io.Writer, typ string, data any) {
 	if err != nil {
 		payload = []byte("null")
 	}
-	fmt.Fprintf(w, "event: %s\ndata: %s\n\n", typ, payload)
+	_, _ = fmt.Fprintf(w, "event: %s\ndata: %s\n\n", typ, payload)
 }

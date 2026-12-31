@@ -34,7 +34,9 @@ func countImages(msgs []types.Message) (n int, first int) {
 
 func TestCapRecentImages(t *testing.T) {
 	cases := []struct{ total, kept int }{
-		{0, 0}, {1, 1}, {imageWindow, imageWindow},
+		{0, 0},
+		{1, 1},
+		{imageWindow, imageWindow},
 		{2*imageWindow - 1, 2*imageWindow - 1},
 		{2 * imageWindow, imageWindow},
 		{2*imageWindow + 3, imageWindow + 3},

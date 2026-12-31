@@ -28,7 +28,7 @@ func playCmd(cmd tea.Cmd) []tea.Msg {
 	v := reflect.ValueOf(msg)
 	if v.Kind() == reflect.Slice && v.Type().Elem() == reflect.TypeOf(cmd) {
 		var out []tea.Msg
-		for i := 0; i < v.Len(); i++ {
+		for i := range v.Len() {
 			out = append(out, playCmd(v.Index(i).Interface().(tea.Cmd))...)
 		}
 		return out
@@ -71,8 +71,10 @@ func TestScrollback_NilFallsBackToPlainPrintln(t *testing.T) {
 	}
 }
 
-type orderProbe struct{ print func(i int) tea.Cmd }
-type orderMsg int
+type (
+	orderProbe struct{ print func(i int) tea.Cmd }
+	orderMsg   int
+)
 
 func (orderProbe) Init() tea.Cmd { return nil }
 func (p orderProbe) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
@@ -89,7 +91,8 @@ type syncBuf struct {
 }
 
 func (s *syncBuf) Write(p []byte) (int, error) { s.mu.Lock(); defer s.mu.Unlock(); return s.b.Write(p) }
-func (s *syncBuf) String() string              { s.mu.Lock(); defer s.mu.Unlock(); return s.b.String() }
+
+func (s *syncBuf) String() string { s.mu.Lock(); defer s.mu.Unlock(); return s.b.String() }
 
 // bubbletea runs each Cmd on its own goroutine: plain tea.Println cmds from
 // back-to-back updates arrive swapped (about 5% of them in a burst this size).

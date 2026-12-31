@@ -87,10 +87,10 @@ func readSSE(ctx context.Context, resp *http.Response, name string, stall time.D
 			continue
 		}
 		if err := handle(payload, bump); err != nil {
-			if err == errSSEDone {
+			if errors.Is(err, errSSEDone) {
 				break
 			}
-			if err == errSSEStop {
+			if errors.Is(err, errSSEStop) {
 				return false
 			}
 			return fail(err)

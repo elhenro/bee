@@ -95,12 +95,6 @@ func (s *tuiSide) OpenLogin() error {
 	return s.arm(func(m *Model) { m.loginRequested = true })
 }
 
-// OpenTutorial flips a sentinel Model.Update consumes to replay the first-run
-// walkthrough. Used by the /tutorial slash command.
-func (s *tuiSide) OpenTutorial() error {
-	return s.arm(func(m *Model) { m.tutorialRequested = true })
-}
-
 // Logout removes both the stored OAuth token AND any stored api key file
 // for the named provider. Either may be absent — both deletes are no-ops
 // on ErrNotExist.

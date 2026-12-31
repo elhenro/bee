@@ -223,7 +223,7 @@ func (p *Pheromone) mirror() {
 		fmt.Fprintf(&b, "\n### bee %d\n%s\n", i+1, c.report.Render())
 	}
 	dir := filepath.Dir(p.path)
-	if err := os.MkdirAll(dir, 0o755); err != nil {
+	if err := os.MkdirAll(dir, 0o750); err != nil {
 		return
 	}
 	_ = atomicfile.Write(p.path, []byte(b.String()), 0o600)

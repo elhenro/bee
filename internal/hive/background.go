@@ -24,7 +24,7 @@ func EnsureLogDir(sessionID string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+	if err := os.MkdirAll(filepath.Dir(p), 0o750); err != nil {
 		return "", err
 	}
 	return p, nil
@@ -39,10 +39,10 @@ func WritePid(sessionID string, pid int) error {
 	if err != nil {
 		return err
 	}
-	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+	if err := os.MkdirAll(filepath.Dir(path), 0o750); err != nil {
 		return err
 	}
-	return os.WriteFile(path, []byte(fmt.Sprintf("%d\n", pid)), 0o644)
+	return os.WriteFile(path, []byte(fmt.Sprintf("%d\n", pid)), 0o600)
 }
 
 // ReadPid reads a pidfile if it exists.
@@ -51,6 +51,7 @@ func ReadPid(sessionID string) (int, error) {
 	if err != nil {
 		return 0, err
 	}
+	//nolint:gosec // path is the pidfile location resolved by bgreg
 	b, err := os.ReadFile(path)
 	if err != nil {
 		return 0, err

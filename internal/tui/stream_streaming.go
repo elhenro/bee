@@ -54,9 +54,6 @@ func (r *StreamRenderer) renderStreamingUncached(partial string, frame int) stri
 	if r.isDefaultLoader() {
 		return r.proseBlock(r.streamMarkdown(body))
 	}
-	if r.showLoader {
-		body += " " + r.animatedCaret(frame)
-	}
 	return r.proseBlock(wrapText(body, r.textWidth(markIndent)))
 }
 

@@ -58,7 +58,7 @@ func TestRenderLive_PendingToolsSitBetweenTextAndBusyRow(t *testing.T) {
 	m.pendingTools = []types.ToolUse{{ID: "u1", Name: "read", Input: map[string]any{"path": "a.go"}}}
 	out := stripANSI(m.renderLive(20))
 	ti, pi, bi := strings.Index(out, "reading"), strings.Index(out, "Read  a.go"), strings.Index(out, interruptHint)
-	if !(ti >= 0 && ti < pi && pi < bi) {
+	if ti < 0 || ti >= pi || pi >= bi {
 		t.Fatalf("want text, then running call, then busy row: %q", out)
 	}
 }
@@ -93,7 +93,7 @@ func TestRenderLive_CompactingShowsLabelledSpinner(t *testing.T) {
 
 func TestRenderLive_PinnedLoaderKeepsLegacyLayout(t *testing.T) {
 	m := streamingModel(t)
-	m.stream.SetLoaderStyle(LoaderStyleSwarm)
+	m.stream.SetLoaderStyle(LoaderStyleBee)
 	out := stripANSI(m.renderLive(20))
 	if strings.Contains(out, interruptHint) {
 		t.Fatalf("pinned braille loaders don't get the busy row: %q", out)
@@ -115,7 +115,7 @@ func TestBusyRows_ReservesSpinnerAndRunningCalls(t *testing.T) {
 	if got := m.busyRows(); got != 4 {
 		t.Fatalf("two running calls add two rows, got %d", got)
 	}
-	m.stream.SetLoaderStyle(LoaderStyleSwarm)
+	m.stream.SetLoaderStyle(LoaderStyleBee)
 	if got := m.busyRows(); got != 0 {
 		t.Fatalf("pinned loaders reserve nothing, got %d", got)
 	}
@@ -126,33 +126,32 @@ func TestView_StreamingFrameOrder(t *testing.T) {
 	m.partial = "answer"
 	out := stripANSI(m.View())
 	idx := func(s string) int { return strings.Index(out, s) }
-	if !(idx("answer") < idx(interruptHint) && idx(interruptHint) < idx(glyphPrompt) && idx(glyphPrompt) < idx("test-model")) {
+	if idx("answer") >= idx(interruptHint) || idx(interruptHint) >= idx(glyphPrompt) || idx(glyphPrompt) >= idx("test-model") {
 		t.Fatalf("frame order should be text, busy row, prompt, footer: %q", out)
 	}
 }
 
-func TestRenderLive_StripLoaderKeepsTokenReadout(t *testing.T) {
+func TestRenderLive_BeeLoaderKeepsText(t *testing.T) {
 	m := streamingModel(t)
-	m.stream.SetLoaderStyle(LoaderStyleStrip)
+	m.stream.SetLoaderStyle(LoaderStyleBee)
 	m.partial = "some answer text"
-	m.turnOutChars = 400
 	out := stripANSI(m.renderLive(20))
-	if !strings.Contains(out, "some answer text") || !strings.Contains(out, "↓") {
-		t.Fatalf("strip style should keep text + token readout below it: %q", out)
+	if !strings.Contains(out, "some answer text") {
+		t.Fatalf("bee style should keep streaming text: %q", out)
 	}
 	if strings.Contains(out, interruptHint) {
-		t.Fatalf("strip style has no busy row: %q", out)
+		t.Fatalf("bee style has no busy row: %q", out)
 	}
 }
 
-func TestParseLoaderStyle_SpinnerStripPhased(t *testing.T) {
+func TestParseLoaderStyle_TwoStyles(t *testing.T) {
 	cases := map[string]LoaderStyle{
 		"":        LoaderStyleDefault,
 		"spinner": LoaderStyleDefault,
-		"strip":   LoaderStyleStrip,
-		"tokens":  LoaderStyleStrip,
-		"phased":  LoaderStylePhased,
-		"braille": LoaderStylePhased,
+		"strip":   LoaderStyleBee,
+		"tokens":  LoaderStyleBee,
+		"phased":  LoaderStyleBee,
+		"braille": LoaderStyleBee,
 	}
 	for in, want := range cases {
 		if got := ParseLoaderStyle(in); got != want {
@@ -200,8 +199,8 @@ func TestSetLoader_ConfigPicksTheStyleAndTheEnvWins(t *testing.T) {
 		t.Fatal("no config and no env should give the busy-row spinner")
 	}
 	r.SetLoader("strip")
-	if !r.isStripLoader() {
-		t.Fatal("tui.loader = strip should pin the strip")
+	if r.isDefaultLoader() {
+		t.Fatal("tui.loader = strip should pin the bee loader")
 	}
 	r.SetLoader("not-a-loader")
 	if !r.isDefaultLoader() {
@@ -209,7 +208,7 @@ func TestSetLoader_ConfigPicksTheStyleAndTheEnvWins(t *testing.T) {
 	}
 	t.Setenv("BEE_LOADER", "phased")
 	r.SetLoader("strip")
-	if r.loaderStyle != LoaderStylePhased {
+	if r.loaderStyle != LoaderStyleBee {
 		t.Fatalf("BEE_LOADER should win over config, got style %v", r.loaderStyle)
 	}
 }
@@ -219,8 +218,8 @@ func TestLoader_SurvivesResize(t *testing.T) {
 	t.Setenv("BEE_LOADER", "")
 	m := newTestModel(t).WithLoader("strip")
 	next, _ := m.Update(tea.WindowSizeMsg{Width: 100, Height: 30})
-	if !next.(Model).stream.isStripLoader() {
-		t.Fatal("resize dropped the configured loader")
+	if next.(Model).stream.isDefaultLoader() {
+		t.Fatal("resize dropped the configured bee loader")
 	}
 }
 

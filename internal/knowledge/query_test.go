@@ -14,13 +14,11 @@ func TestQueryDeterministicScoring(t *testing.T) {
 	dir := t.TempDir()
 	must := func(name, desc string, prio int, tags ...string) {
 		_, err := WriteRecord(dir, Record{
-			Entry: Entry{
-				Name:        name,
-				Description: desc,
-				Tags:        tags,
-				Priority:    prio,
-			},
-			Body: "body of " + name,
+			Name:        name,
+			Description: desc,
+			Tags:        tags,
+			Priority:    prio,
+			Body:        "body of " + name,
 		})
 		if err != nil {
 			t.Fatal(err)
@@ -49,12 +47,12 @@ func TestQueryExcludesExpired(t *testing.T) {
 	past := time.Now().Add(-48 * time.Hour)
 	future := time.Now().Add(48 * time.Hour)
 	_, _ = WriteRecord(dir, Record{
-		Entry: Entry{Name: "stale", Description: "x", Tags: []string{"misc"}, Priority: 5, ExpiresAt: past},
-		Body:  "stale body",
+		Name: "stale", Description: "x", Tags: []string{"misc"}, Priority: 5, ExpiresAt: past,
+		Body: "stale body",
 	})
 	_, _ = WriteRecord(dir, Record{
-		Entry: Entry{Name: "fresh", Description: "x", Tags: []string{"misc"}, Priority: 3, ExpiresAt: future},
-		Body:  "fresh body",
+		Name: "fresh", Description: "x", Tags: []string{"misc"}, Priority: 3, ExpiresAt: future,
+		Body: "fresh body",
 	})
 	got, err := Query(context.Background(), dir, "anything", 5, Options{})
 	if err != nil {
@@ -69,8 +67,8 @@ func TestQueryExcludeMap(t *testing.T) {
 	dir := t.TempDir()
 	for _, n := range []string{"a", "b"} {
 		_, _ = WriteRecord(dir, Record{
-			Entry: Entry{Name: n, Description: "x", Tags: []string{"misc"}, Priority: 3},
-			Body:  "body",
+			Name: n, Description: "x", Tags: []string{"misc"}, Priority: 3,
+			Body: "body",
 		})
 	}
 	path := filepath.Join(dir, "a.md")
@@ -119,8 +117,8 @@ func TestQueryGuidanceOutranksEqualPriorityProject(t *testing.T) {
 	dir := t.TempDir()
 	must := func(name, desc string, prio int, tags ...string) {
 		_, err := WriteRecord(dir, Record{
-			Entry: Entry{Name: name, Description: desc, Tags: tags, Priority: prio},
-			Body:  "body",
+			Name: name, Description: desc, Tags: tags, Priority: prio,
+			Body: "body",
 		})
 		if err != nil {
 			t.Fatal(err)
@@ -184,8 +182,8 @@ func TestQueryScoresDescription(t *testing.T) {
 	dir := t.TempDir()
 	mk := func(name, desc string, tags ...string) {
 		_, err := WriteRecord(dir, Record{
-			Entry: Entry{Name: name, Description: desc, Tags: tags, Priority: 3},
-			Body:  "body",
+			Name: name, Description: desc, Tags: tags, Priority: 3,
+			Body: "body",
 		})
 		if err != nil {
 			t.Fatal(err)
@@ -208,8 +206,8 @@ func TestQueryNameOutranksDescription(t *testing.T) {
 	dir := t.TempDir()
 	mk := func(name, desc string) {
 		_, err := WriteRecord(dir, Record{
-			Entry: Entry{Name: name, Description: desc, Tags: []string{"misc"}, Priority: 3},
-			Body:  "body",
+			Name: name, Description: desc, Tags: []string{"misc"}, Priority: 3,
+			Body: "body",
 		})
 		if err != nil {
 			t.Fatal(err)
@@ -232,8 +230,8 @@ func TestQuerySlugTagHitsPlainWordQuery(t *testing.T) {
 	dir := t.TempDir()
 	mk := func(name string, tags ...string) {
 		_, err := WriteRecord(dir, Record{
-			Entry: Entry{Name: name, Description: "x", Tags: tags, Priority: 3},
-			Body:  "body",
+			Name: name, Description: "x", Tags: tags, Priority: 3,
+			Body: "body",
 		})
 		if err != nil {
 			t.Fatal(err)

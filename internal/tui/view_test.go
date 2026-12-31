@@ -76,7 +76,7 @@ func TestRenderTurnTimer_LiveAndFinal(t *testing.T) {
 		t.Errorf("live (default loader): got %q want empty", got)
 	}
 	// pinned braille loaders have no elapsed readout, so the footer carries it.
-	m.stream.SetLoaderStyle(LoaderStyleSwarm)
+	m.stream.SetLoaderStyle(LoaderStyleBee)
 	got := stripANSI(m.renderTurnTimer())
 	if !strings.Contains(got, "s") {
 		t.Errorf("live (pinned loader): got %q want timer chip", got)

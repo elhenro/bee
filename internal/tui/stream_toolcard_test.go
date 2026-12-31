@@ -189,30 +189,6 @@ func TestRenderPendingTools_SkipsEscalateAndCaps(t *testing.T) {
 	}
 }
 
-func TestRenderPendingTools_BulletBreathes(t *testing.T) {
-	prev := lipgloss.ColorProfile()
-	lipgloss.SetColorProfile(termenv.TrueColor) // tests run colorless by default
-	defer lipgloss.SetColorProfile(prev)
-	r := NewStreamRenderer(DefaultStyles(), 100)
-	uses := []types.ToolUse{{ID: "1", Name: "read", Input: map[string]any{"path": "a.go"}}}
-	peak, trough := r.RenderPendingTools(uses, 0), r.RenderPendingTools(uses, pendingPulsePeriod/2)
-	if peak == trough {
-		t.Fatal("pending bullet should dim between frames")
-	}
-	if stripANSI(peak) != stripANSI(trough) {
-		t.Fatal("pulse must only recolor, never reflow the row")
-	}
-}
-
-func TestPulseColor_StaysInRangeAndLoops(t *testing.T) {
-	if pulseColor(0) != pulseColor(pendingPulsePeriod) {
-		t.Fatal("pulse must loop on its period")
-	}
-	if pulseColor(0) == pulseColor(pendingPulsePeriod/2) {
-		t.Fatal("trough must differ from peak")
-	}
-}
-
 func TestRenderPendingTools_BulletSettlesOnOutcome(t *testing.T) {
 	r := NewStreamRenderer(DefaultStyles(), 100)
 	u := types.ToolUse{ID: "u1", Name: "read", Input: map[string]any{"path": "a.go"}}

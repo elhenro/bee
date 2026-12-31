@@ -39,7 +39,7 @@ func TestTiersSpawn_ZeroTierKeepsParent(t *testing.T) {
 	if err != nil || warn != "" {
 		t.Fatalf("err=%v warn=%q", err, warn)
 	}
-	defer roll.Close()
+	defer func() { _ = roll.Close() }()
 	if eng.Provider != parent.Provider || eng.Cfg.DefaultModel != "big" || *builds != 0 {
 		t.Fatalf("zero tier must reuse parent provider and cfg, builds=%d", *builds)
 	}
@@ -51,7 +51,7 @@ func TestTiersSpawn_SetTierBuildsProviderAndCfg(t *testing.T) {
 	if err != nil || warn != "" {
 		t.Fatalf("err=%v warn=%q", err, warn)
 	}
-	defer roll.Close()
+	defer func() { _ = roll.Close() }()
 	if p, ok := eng.Provider.(*tierProv); !ok || p.name != "local/tiny" {
 		t.Fatalf("provider = %+v, want local/tiny", eng.Provider)
 	}
@@ -66,7 +66,7 @@ func TestTiersSpawn_SetTierBuildsProviderAndCfg(t *testing.T) {
 func TestTiersSpawn_ModelOnlyKeepsProvider(t *testing.T) {
 	parent, _ := tierParent(t)
 	eng, roll, _, _ := NewTiers(parent).Spawn("w", config.ModelTier{Model: "small"})
-	defer roll.Close()
+	defer func() { _ = roll.Close() }()
 	if eng.Cfg.DefaultProvider != "base" || eng.Cfg.DefaultModel != "small" {
 		t.Fatalf("got %s/%s", eng.Cfg.DefaultProvider, eng.Cfg.DefaultModel)
 	}
@@ -78,14 +78,14 @@ func TestTiersSpawn_FallbackWarns(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer roll.Close()
+	defer func() { _ = roll.Close() }()
 	if eng.Provider != parent.Provider || eng.Cfg.DefaultProvider != "base" || !strings.Contains(warn, "unavailable") {
 		t.Fatalf("broken tier must fall back with a warning, warn=%q", warn)
 	}
 
 	parent.ProviderFor = nil
 	eng2, roll2, warn2, _ := NewTiers(parent).Spawn("w", config.ModelTier{Model: "x"})
-	defer roll2.Close()
+	defer func() { _ = roll2.Close() }()
 	if eng2.Provider != parent.Provider || warn2 == "" {
 		t.Fatal("nil ProviderFor must fall back with a warning")
 	}
@@ -101,14 +101,14 @@ func TestTiers_CachesOneProviderPerTier(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		defer roll.Close()
+		defer func() { _ = roll.Close() }()
 		provs = append(provs, eng.Provider)
 	}
 	if *builds != 1 || provs[0] != provs[1] || provs[1] != provs[2] {
 		t.Fatalf("builds=%d, want one shared provider per tier", *builds)
 	}
 	if _, roll, _, _ := tiers.Spawn("r", config.ModelTier{Provider: "remote", Model: "big"}); roll != nil {
-		defer roll.Close()
+		defer func() { _ = roll.Close() }()
 	}
 	if *builds != 2 {
 		t.Fatalf("a distinct tier must build its own provider, builds=%d", *builds)

@@ -14,7 +14,7 @@ func ReadNotes(id string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	b, err := os.ReadFile(filepath.Join(dir, "notes.md"))
+	b, err := os.ReadFile(filepath.Join(dir, "notes.md")) //nolint:gosec // reads run notes under the zzz directory
 	if err != nil {
 		if os.IsNotExist(err) {
 			return "", nil
@@ -60,11 +60,11 @@ func AppendNote(id string, iter int, subject, body string) error {
 	if err != nil {
 		return err
 	}
-	f, err := os.OpenFile(filepath.Join(dir, "notes.md"), os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644)
+	f, err := os.OpenFile(filepath.Join(dir, "notes.md"), os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644) //nolint:gosec // writes run notes under the zzz directory
 	if err != nil {
 		return err
 	}
-	defer f.Close()
+	defer func() { _ = f.Close() }()
 	var b strings.Builder
 	fmt.Fprintf(&b, "\n## iter %d — %s\n", iter, strings.TrimSpace(subject))
 	fmt.Fprintf(&b, "_%s_\n\n", time.Now().UTC().Format(time.RFC3339))

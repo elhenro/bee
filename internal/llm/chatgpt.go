@@ -45,6 +45,7 @@ func (p *ChatGPTProvider) Name() string { return p.cfg.Name }
 
 // Stream issues a /responses call and emits Events on the returned channel.
 func (p *ChatGPTProvider) Stream(ctx context.Context, req Request) (<-chan Event, error) {
+	//nolint:bodyclose // resp.Body is closed by the stream loop started in startStream
 	resp, err := p.do(ctx, req, false)
 	if err != nil {
 		return nil, err

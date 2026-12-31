@@ -25,7 +25,7 @@ func TestListModels_HTTPHappyPath(t *testing.T) {
 			t.Errorf("auth = %q", got)
 		}
 		w.Header().Set("Content-Type", "application/json")
-		fmt.Fprint(w, `{"data":[
+		_, _ = fmt.Fprint(w, `{"data":[
 			{"id":"openai/gpt-4o","name":"GPT-4o","context_length":128000,"pricing":{"prompt":"0.005","completion":"0.015"}},
 			{"id":"anthropic/claude-haiku","name":"Claude Haiku","context_length":200000}
 		]}`)
@@ -60,7 +60,7 @@ func TestListModels_CacheTTL(t *testing.T) {
 		if r.URL.Path == "/models" {
 			hits.Add(1)
 			w.Header().Set("Content-Type", "application/json")
-			fmt.Fprint(w, `{"data":[{"id":"m1","name":"M1"}]}`)
+			_, _ = fmt.Fprint(w, `{"data":[{"id":"m1","name":"M1"}]}`)
 			return
 		}
 		http.NotFound(w, r)
@@ -138,12 +138,12 @@ func TestListModels_OmlxStatusEnrichesContextLength(t *testing.T) {
 		w.Header().Set("Content-Type", "application/json")
 		switch r.URL.Path {
 		case "/models":
-			fmt.Fprint(w, `{"data":[
+			_, _ = fmt.Fprint(w, `{"data":[
 				{"id":"Qwen3.6-27B-8bit","object":"model","owned_by":"omlx"},
 				{"id":"Qwen3.6-35B-A3B-4bit","object":"model","owned_by":"omlx"}
 			]}`)
 		case "/models/status":
-			fmt.Fprint(w, `{"models":[
+			_, _ = fmt.Fprint(w, `{"models":[
 				{"id":"Qwen3.6-27B-8bit","max_context_window":127996,"max_tokens":128000},
 				{"id":"Qwen3.6-35B-A3B-4bit","max_context_window":127996,"max_tokens":128000}
 			]}`)
@@ -183,7 +183,7 @@ func TestListModels_OmlxMaxModelLen(t *testing.T) {
 			return
 		}
 		w.Header().Set("Content-Type", "application/json")
-		fmt.Fprint(w, `{"data":[
+		_, _ = fmt.Fprint(w, `{"data":[
 			{"id":"Qwen3.6-35B-A3B-8bit","object":"model","owned_by":"omlx","max_model_len":262144}
 		]}`)
 	}))
@@ -210,7 +210,7 @@ func TestListModels_OmlxStatusMissingIsBenign(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == "/models" {
 			w.Header().Set("Content-Type", "application/json")
-			fmt.Fprint(w, `{"data":[{"id":"local-model","object":"model"}]}`)
+			_, _ = fmt.Fprint(w, `{"data":[{"id":"local-model","object":"model"}]}`)
 			return
 		}
 		http.NotFound(w, r)
@@ -260,7 +260,7 @@ func TestListModels_AnthropicWireThirdPartyHitsLive(t *testing.T) {
 		}
 		w.Header().Set("Content-Type", "application/json")
 		// MiniMax-shaped response: `display_name` instead of `name`.
-		fmt.Fprint(w, `{"data":[
+		_, _ = fmt.Fprint(w, `{"data":[
 			{"id":"MiniMax-M3","display_name":"MiniMax-M3","type":"model"},
 			{"id":"MiniMax-M2","display_name":"MiniMax-M2","type":"model"}
 		]}`)

@@ -3,6 +3,7 @@
 package mux
 
 import (
+	"errors"
 	"os/exec"
 	"os/signal"
 	"syscall"
@@ -66,7 +67,7 @@ func supervise(pid int, ttyFd uintptr, cont bool) (bool, error) {
 	var ws unix.WaitStatus
 	for {
 		_, err := unix.Wait4(pid, &ws, unix.WUNTRACED, nil)
-		if err == syscall.EINTR {
+		if errors.Is(err, syscall.EINTR) {
 			continue
 		}
 		if err != nil {

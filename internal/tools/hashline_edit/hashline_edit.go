@@ -127,21 +127,21 @@ func (t *Tool) Run(ctx context.Context, in map[string]any) (tools.Result, error)
 
 	edits, err := parseEdits(rawEdits)
 	if err != nil {
-		return tools.Result{Content: err.Error(), IsError: true}, nil
+		return tools.Result{Content: err.Error(), IsError: true}, nil //nolint:nilerr // tool errors are returned in Result, not as Go errors
 	}
 
 	info, err := os.Stat(path)
 	if err != nil {
-		return tools.Result{Content: err.Error(), IsError: true}, nil
+		return tools.Result{Content: err.Error(), IsError: true}, nil //nolint:nilerr // tool errors are returned in Result, not as Go errors
 	}
-	data, err := os.ReadFile(path)
+	data, err := os.ReadFile(path) //nolint:gosec // write target validated by CheckWriteTarget
 	if err != nil {
-		return tools.Result{Content: err.Error(), IsError: true}, nil
+		return tools.Result{Content: err.Error(), IsError: true}, nil //nolint:nilerr // tool errors are returned in Result, not as Go errors
 	}
 	lines, eol := splitLines(string(data))
 
 	if err := validateEdits(edits, lines); err != nil {
-		return tools.Result{Content: err.Error(), IsError: true}, nil
+		return tools.Result{Content: err.Error(), IsError: true}, nil //nolint:nilerr // tool errors are returned in Result, not as Go errors
 	}
 
 	spans := editSpans(edits)
@@ -160,8 +160,8 @@ func (t *Tool) Run(ctx context.Context, in map[string]any) (tools.Result, error)
 	}
 
 	if !dryRun {
-		if err := os.WriteFile(path, []byte(out), info.Mode().Perm()); err != nil {
-			return tools.Result{Content: err.Error(), IsError: true}, nil
+		if err := os.WriteFile(path, []byte(out), info.Mode().Perm()); err != nil { //nolint:gosec // write target validated by CheckWriteTarget
+			return tools.Result{Content: err.Error(), IsError: true}, nil //nolint:nilerr // tool errors are returned in Result, not as Go errors
 		}
 	}
 

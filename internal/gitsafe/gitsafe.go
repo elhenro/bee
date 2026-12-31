@@ -18,5 +18,5 @@ func Args(args ...string) []string {
 
 // Command is exec.Command("git", args...) with hooks and fsmonitor off.
 func Command(args ...string) *exec.Cmd {
-	return exec.Command("git", Args(args...)...)
+	return exec.Command("git", Args(args...)...) //nolint:gosec // git args are internally constructed with hardening flags
 }

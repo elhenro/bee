@@ -2,6 +2,7 @@ package bench
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"os"
 	"os/exec"
@@ -55,9 +56,9 @@ func runCmdCheck(c Check, sandbox string, timeout time.Duration) CheckResult {
 		ctx, cancel = context.WithTimeout(ctx, timeout)
 		defer cancel()
 	}
-	cmd := exec.CommandContext(ctx, "sh", "-c", line)
+	cmd := exec.CommandContext(ctx, "sh", "-c", line) //nolint:gosec // benchmark check command from the suite, intentionally executed in the sandbox
 	if runtime.GOOS == "windows" {
-		cmd = exec.CommandContext(ctx, "cmd", "/c", line)
+		cmd = exec.CommandContext(ctx, "cmd", "/c", line) //nolint:gosec // benchmark check command from the suite, intentionally executed in the sandbox
 	}
 	cmd.Env = append(os.Environ(), "SANDBOX="+sandbox)
 	cmd.Dir = sandbox
@@ -67,7 +68,7 @@ func runCmdCheck(c Check, sandbox string, timeout time.Duration) CheckResult {
 	}
 	exit := 0
 	if err != nil {
-		if ee, ok := err.(*exec.ExitError); ok {
+		if ee, ok := errors.AsType[*exec.ExitError](err); ok {
 			exit = ee.ExitCode()
 		} else {
 			return CheckResult{Kind: "cmd", Passed: false, Detail: err.Error()}
@@ -87,7 +88,7 @@ func runGrepCheck(c Check, sandbox string) CheckResult {
 	if err != nil {
 		return CheckResult{Kind: "grep", Passed: false, Detail: "bad pattern: " + err.Error()}
 	}
-	body, err := os.ReadFile(path)
+	body, err := os.ReadFile(path) //nolint:gosec // check file path within the benchmark sandbox
 	if err != nil {
 		return CheckResult{Kind: "grep", Passed: false, Detail: err.Error()}
 	}

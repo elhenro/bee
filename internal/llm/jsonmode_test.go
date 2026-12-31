@@ -60,7 +60,7 @@ func TestJSONMode_StripsToolsSetsSchemaInjectsInstruction(t *testing.T) {
 	// the wire order must stay say,tool,args — alphabetical (args first)
 	// forces tool calls to open with {"args": and breaks small models.
 	s1 := string(b1)
-	if !(strings.Index(s1, `"say"`) < strings.Index(s1, `"tool"`) && strings.Index(s1, `"tool"`) < strings.Index(s1, `"args"`)) {
+	if strings.Index(s1, `"say"`) >= strings.Index(s1, `"tool"`) || strings.Index(s1, `"tool"`) >= strings.Index(s1, `"args"`) {
 		t.Fatalf("tool branch property order must be say,tool,args: %s", s1)
 	}
 	if !strings.Contains(inner.gotReq.System, "be brief") {

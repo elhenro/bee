@@ -182,7 +182,7 @@ caveman = "lite"
 
 func TestLoad_MissingAPIKeyErrors(t *testing.T) {
 	t.Setenv("BEE_CONFIG", filepath.Join(t.TempDir(), "absent.toml"))
-	os.Unsetenv("OPENROUTER_API_KEY")
+	_ = os.Unsetenv("OPENROUTER_API_KEY")
 
 	_, err := Load()
 	if err == nil {
@@ -196,7 +196,7 @@ func TestLoad_MissingAPIKeyErrors(t *testing.T) {
 func TestLoad_LocalProviderNeedsNoKey(t *testing.T) {
 	dir := t.TempDir()
 	writeConfig(t, dir, `default_provider = "ollama"`)
-	os.Unsetenv("OPENROUTER_API_KEY")
+	_ = os.Unsetenv("OPENROUTER_API_KEY")
 
 	c, err := Load()
 	if err != nil {

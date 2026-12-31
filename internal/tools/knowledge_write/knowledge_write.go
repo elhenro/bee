@@ -96,18 +96,16 @@ func (t *Tool) Run(ctx context.Context, in map[string]any) (tools.Result, error)
 	priority := tools.IntArg(in, "priority", 0)
 	expiresAt, err := parseExpires(in["expires_at"])
 	if err != nil {
-		return tools.Result{Content: err.Error(), IsError: true}, nil
+		return tools.Result{Content: err.Error(), IsError: true}, nil //nolint:nilerr // tool errors are returned in Result, not as Go errors
 	}
 
 	rec := knowledge.Record{
-		Entry: knowledge.Entry{
-			Name:        name,
-			Description: desc,
-			Tags:        tags,
-			Priority:    priority,
-			ExpiresAt:   expiresAt,
-		},
-		Body: body,
+		Name:        name,
+		Description: desc,
+		Tags:        tags,
+		Priority:    priority,
+		ExpiresAt:   expiresAt,
+		Body:        body,
 	}
 
 	path, err := knowledge.WriteRecord(t.dir, rec)

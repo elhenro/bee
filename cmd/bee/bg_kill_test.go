@@ -62,14 +62,36 @@ func TestStoppedBgLoopStillRecordsDone(t *testing.T) {
 	}
 }
 
-func sleeper(t *testing.T) *exec.Cmd {
+// sleeperProc is a long-running child whose single Wait is owned here: both
+// the tests and cleanup observe the same done channel, never calling Wait
+// twice on one *exec.Cmd (that is a data race).
+type sleeperProc struct {
+	cmd  *exec.Cmd
+	done chan struct{}
+}
+
+func sleeper(t *testing.T) *sleeperProc {
 	t.Helper()
 	c := exec.Command("sleep", "30")
 	if err := c.Start(); err != nil {
 		t.Fatal(err)
 	}
-	t.Cleanup(func() { _ = c.Process.Kill(); _ = c.Wait() })
-	return c
+	done := make(chan struct{})
+	go func() { _ = c.Wait(); close(done) }()
+	t.Cleanup(func() {
+		_ = c.Process.Kill()
+		<-done
+	})
+	return &sleeperProc{cmd: c, done: done}
+}
+
+func (s *sleeperProc) exited(d time.Duration) bool {
+	select {
+	case <-s.done:
+		return true
+	case <-time.After(d):
+		return false
+	}
 }
 
 func writePidFile(t *testing.T, id string, pid int) string {
@@ -86,25 +108,14 @@ func writePidFile(t *testing.T, id string, pid int) string {
 	return p
 }
 
-func waitExit(c *exec.Cmd, d time.Duration) bool {
-	done := make(chan struct{})
-	go func() { _ = c.Wait(); close(done) }()
-	select {
-	case <-done:
-		return true
-	case <-time.After(d):
-		return false
-	}
-}
-
 // a finished session's pid file can outlive the process; the pid may be reused
 func TestKillBgSkipsPidOfFinishedSession(t *testing.T) {
 	t.Setenv("BEE_HOME", t.TempDir())
 	c := sleeper(t)
-	pidFile := writePidFile(t, "old", c.Process.Pid)
-	_ = bgreg.Write(bgreg.Status{SessionID: "old", State: bgreg.StateDone, PID: c.Process.Pid})
+	pidFile := writePidFile(t, "old", c.cmd.Process.Pid)
+	_ = bgreg.Write(bgreg.Status{SessionID: "old", State: bgreg.StateDone, PID: c.cmd.Process.Pid})
 	killBg("old")
-	if waitExit(c, 500*time.Millisecond) {
+	if c.exited(500 * time.Millisecond) {
 		t.Fatal("killBg signalled a process of a finished session")
 	}
 	if _, err := os.Stat(pidFile); !errors.Is(err, os.ErrNotExist) {
@@ -115,9 +126,9 @@ func TestKillBgSkipsPidOfFinishedSession(t *testing.T) {
 func TestKillBgStopsLiveSession(t *testing.T) {
 	t.Setenv("BEE_HOME", t.TempDir())
 	c := sleeper(t)
-	_ = bgreg.Write(bgreg.Status{SessionID: "live", State: bgreg.StateAwaiting, PID: c.Process.Pid})
+	_ = bgreg.Write(bgreg.Status{SessionID: "live", State: bgreg.StateAwaiting, PID: c.cmd.Process.Pid})
 	killBg("live")
-	if !waitExit(c, 5*time.Second) {
+	if !c.exited(5 * time.Second) {
 		t.Fatal("live session was not interrupted")
 	}
 	if _, err := bgreg.Read("live"); !errors.Is(err, os.ErrNotExist) {

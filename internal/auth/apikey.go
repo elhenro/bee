@@ -29,7 +29,7 @@ func LoadAPIKey(dir, provider string) (string, error) {
 		return "", nil
 	}
 	p := filepath.Join(dir, provider+".key")
-	b, err := os.ReadFile(p)
+	b, err := os.ReadFile(p) //nolint:gosec // path derived from bee home auth dir
 	if err != nil {
 		if errors.Is(err, os.ErrNotExist) {
 			return "", nil

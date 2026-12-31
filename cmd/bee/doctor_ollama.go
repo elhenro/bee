@@ -50,7 +50,7 @@ func checkOllama(cfg config.Config) []check {
 	if err != nil {
 		return res("warn", "daemon not responding at "+base, "start ollama (`ollama serve`) or remove ollama as default provider")
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	if resp.StatusCode >= 400 {
 		return res("warn", fmt.Sprintf("daemon returned %d at %s/api/tags", resp.StatusCode, base), "")
 	}
@@ -125,7 +125,7 @@ func probeModelNames(url string) ([]string, bool) {
 	if err != nil {
 		return nil, false
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	if resp.StatusCode >= 400 {
 		return nil, false
 	}

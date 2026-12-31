@@ -26,10 +26,7 @@ func (r *StreamRenderer) spinnerVerb() string {
 //
 //	⣿⣿ Foraging…  12s · ↑ 3.4k · ↓ 340 · esc to interrupt
 //
-// the lead figures are a 2-cell waggle dance — round loop while tokens
-// flow, waggle-run when the stream stalls, turn-back at cycle edges — so
-// the pattern itself reports how the turn is going. with show_loader off
-// it's the static bee mark
+// the lead figure is the static bee mark.
 func (r *StreamRenderer) RenderSpinner(frame int, elapsed time.Duration) string {
 	return r.RenderSpinnerLabel(frame, r.spinnerVerb()+"…", elapsed, interruptHint)
 }
@@ -42,19 +39,8 @@ type spinnerChip struct {
 
 // RenderSpinner with a custom label and hint (compaction, handoff). figures
 // that don't fit are dropped whole, never cut mid-item
-func (r *StreamRenderer) RenderSpinnerLabel(frame int, label string, elapsed time.Duration, hint string) string {
-	frame = max(frame, -frame)
+func (r *StreamRenderer) RenderSpinnerLabel(_ int, label string, elapsed time.Duration, hint string) string {
 	glyph := glyphBee
-	if r.showLoader {
-		// two bees, phase-offset. dance form tracks stream health: round
-		// dance while tokens flow, straight waggle-run once the stream
-		// stalls (form encodes state — the point of the dance).
-		base := 0
-		if r.loaderStats.StallFrames >= stallDanceFrames {
-			base = waggleRunStart
-		}
-		glyph = waggleGlyph(frame+base) + waggleGlyph(frame*3+5+base)
-	}
 	row := r.styles.Mark.Render(glyph) + " " + r.styles.Key.Render(label)
 
 	var chips []spinnerChip

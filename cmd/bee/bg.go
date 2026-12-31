@@ -102,11 +102,11 @@ func runBg(args []string) {
 		logPath = p
 	}
 
-	logF, err := os.OpenFile(logPath, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o644)
+	logF, err := os.OpenFile(logPath, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o600) //nolint:gosec // log path under bee home sessions dir
 	if err != nil {
 		exitf(1, "bee bg: open log: %v", err)
 	}
-	defer logF.Close()
+	defer func() { _ = logF.Close() }()
 
 	childArgs := []string{"run", "--headless", "--bg-loop", "--session", sessID}
 	if opts.Skill != "" {
@@ -116,7 +116,7 @@ func runBg(args []string) {
 		childArgs = append(childArgs, "--", msg)
 	}
 
-	cmd := exec.Command(self, childArgs...)
+	cmd := exec.Command(self, childArgs...) //nolint:gosec // re-execs the running bee binary for a background task
 	cmd.Stdout = logF
 	cmd.Stderr = logF
 	cmd.Stdin = nil
@@ -181,11 +181,11 @@ func tailBg(id string) {
 		exitf(1, "bee bg --tail: no log for session %s", id)
 	}
 
-	f, err := os.Open(logPath)
+	f, err := os.Open(logPath) //nolint:gosec // log path under bee home sessions dir
 	if err != nil {
 		exitf(1, "bee bg --tail: open log: %v", err)
 	}
-	defer f.Close()
+	defer func() { _ = f.Close() }()
 
 	// seek to end and tail
 	if _, err := f.Seek(0, io.SeekEnd); err != nil {

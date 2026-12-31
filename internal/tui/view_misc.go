@@ -1,12 +1,13 @@
 package tui
 
 import (
-	"github.com/elhenro/bee/internal/cost"
 	"os"
 	"path/filepath"
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/elhenro/bee/internal/cost"
 
 	"github.com/charmbracelet/lipgloss"
 )
@@ -43,57 +44,14 @@ func shortCwd(p string, limit int) string {
 	return head + "/…/" + strings.Join(rest[len(rest)-2:], "/")
 }
 
-// renderIntro draws the current frame of the non-blocking startup animation.
-// Each row is colored via a honey gradient (bright honey to soft amber to
-// quiet squid) so the braille pixel art reads as molten gold rather than
-// flat dim text. When the animation finishes the space stays reserved and
-// a static "🐝 bee v<version>" placeholder takes over so the live region
-// doesn't snap shorter. Empty before width is known or when the banner is
-// disabled entirely.
+// renderIntro draws the static startup banner until it is anchored in
+// scrollback on the first flush. Empty before width is known or when the
+// banner is disabled.
 func (m Model) renderIntro() string {
-	if m.introActive && len(m.introFrames) > 0 &&
-		m.introIdx >= 0 && m.introIdx < len(m.introFrames) {
-		return renderIntroFrame(m.introFrames[m.introIdx])
-	}
-	if m.introDone {
-		return renderIntroPlaceholder(m.width, m.introDoneFrame)
+	if m.showBanner && !m.bannerDone && m.width > 0 {
+		return buildIntroBannerLine(m.width, true)
 	}
 	return ""
-}
-
-func renderIntroFrame(f IntroFrame) string {
-	// gradient palette top-bottom, top sits brightest, fades to subtle
-	rowColors := []lipgloss.AdaptiveColor{accentHoney, accentBee, fgSquid, fgOyster}
-	lines := strings.Split(f.Text, "\n")
-	for i, ln := range lines {
-		col := rowColors[len(rowColors)-1]
-		if i < len(rowColors) {
-			col = rowColors[i]
-		}
-		lines[i] = lipgloss.NewStyle().Foreground(col).Render(ln)
-	}
-	// trailing blank line keeps height stable with renderIntroPlaceholder
-	return strings.Join(lines, "\n") + "\n"
-}
-
-// introPulseFrames is the post-intro tick budget for the two bold-flashes
-// on "bee". 16 frames x 70ms ~= 1.1s. After it elapses the full placeholder
-// block is pushed to scrollback, preserving intro height.
-const introPulseFrames = 16
-
-// renderIntroPlaceholder fills the same vertical slot a live frame uses,
-// introArtRows of braille + 1 subtitle row, with a centered
-// "🐝 bee v<x>" label so the live region doesn't snap shorter while the
-// pulse plays. Once the pulse settles, the caller hands the same block to
-// tea.Println so the banner becomes a permanent scrollback entry at the
-// top of the conversation, and renderIntro stops returning anything.
-func renderIntroPlaceholder(width, pulseFrame int) string {
-	const rows = introArtRows + 1
-	bold := pulseFrame >= introPulseFrames || (pulseFrame/4)%2 == 1
-	mid := rows / 2
-	out := make([]string, rows)
-	out[mid] = buildIntroBannerLine(width, bold)
-	return strings.Join(out, "\n")
 }
 
 // buildIntroBannerLine renders the centered "⬢ bee v<x>" label. "bee" is
@@ -192,7 +150,7 @@ func gitBranchUncached(cwd string) string {
 			gitDir := gitPath
 			if !st.IsDir() {
 				// worktree pointer: ".git" file with "gitdir: <path>"
-				b, err := os.ReadFile(gitPath)
+				b, err := os.ReadFile(gitPath) //nolint:gosec // reads .git metadata within the workspace
 				if err != nil {
 					return ""
 				}
@@ -205,7 +163,7 @@ func gitBranchUncached(cwd string) string {
 					gitDir = filepath.Join(dir, gd)
 				}
 			}
-			head, err := os.ReadFile(filepath.Join(gitDir, "HEAD"))
+			head, err := os.ReadFile(filepath.Join(gitDir, "HEAD")) //nolint:gosec // reads .git metadata within the workspace
 			if err != nil {
 				return ""
 			}

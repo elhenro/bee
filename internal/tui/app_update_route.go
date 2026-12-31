@@ -10,7 +10,6 @@ import (
 // Anything unknown falls through to the input textarea.
 func (m Model) route(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
-
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
@@ -102,13 +101,6 @@ func (m Model) route(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m.onChangeMap(msg)
 	case costTickMsg:
 		return m.onCostTick(msg)
-	case introTickMsg:
-		return m.onIntroTick(msg)
-	case tutorialTickMsg:
-		return m.onTutorialTick(msg)
-	case openTutorialMsg:
-		return m.onOpenTutorial(msg)
-
 	case openPaletteMsg:
 		return m.onOpenPalette(msg)
 	case PaletteSelectMsg:

@@ -17,11 +17,12 @@ import (
 // lines (crash artifacts) are skipped instead of failing the whole read: lines
 // before and after still load.
 func eachMessage(path string, fn func(line int, m types.Message) bool) error {
+	//nolint:gosec // path is a session file resolved by the caller
 	f, err := os.Open(path)
 	if err != nil {
 		return err
 	}
-	defer f.Close()
+	defer func() { _ = f.Close() }()
 
 	sc := newLineScanner(f)
 	for n := 1; sc.Scan(); n++ {

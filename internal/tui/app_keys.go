@@ -28,7 +28,7 @@ func (m *Model) resetCycle() {
 // themselves be multi-line). Multi-line buffers leave up/down alone so they
 // navigate textarea rows.
 func (m *Model) cycleHistory(keyStr string) bool {
-	if !m.cycleActive && !(keyStr == "up" && m.input.LineCount() == 1) {
+	if !m.cycleActive && (keyStr != "up" || m.input.LineCount() != 1) {
 		return false
 	}
 	if !m.cycleActive {
@@ -133,8 +133,10 @@ func (m Model) handleKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 			chord key.Binding
 			open  tea.Msg
 		}{
-			{m.keys.HiveOpen, openHiveMsg{}}, {m.keys.SessionTree, openTreeMsg{}},
-			{m.keys.CostOpen, openCostMsg{}}, {m.keys.SlashPalette, openPaletteMsg{}},
+			{m.keys.HiveOpen, openHiveMsg{}},
+			{m.keys.SessionTree, openTreeMsg{}},
+			{m.keys.CostOpen, openCostMsg{}},
+			{m.keys.SlashPalette, openPaletteMsg{}},
 		} {
 			if key.Matches(msg, p.chord) {
 				return m, func() tea.Msg { return p.open }

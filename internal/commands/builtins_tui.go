@@ -21,9 +21,6 @@ func registerTUIOnly(r *Registry) {
 		textCmd("edit", "open file in editor (tmux window): /edit [path[:line]]", true, external),
 		textCmd("vim", "open editor on cwd or file: /vim [path[:line]]", true, external),
 		textCmd("term", "run a command in a tmux window: /term [cmd]", true, external),
-		// opens the interactive walkthrough overlay
-		openPane("tutorial", "replay the interactive walkthrough", false, Side.OpenTutorial,
-			"run `bee` in an interactive terminal to start the tutorial."),
 		// pick a bigger model, then hand it a distilled brief of the stuck
 		// session. usable mid-stream: committing a pick cancels the stuck turn
 		openPane("handoff", "hand the stuck session to a bigger model you pick", true, Side.OpenHandoff,

@@ -109,11 +109,11 @@ func TestExpandImports_HomeExpansion(t *testing.T) {
 	if err != nil {
 		t.Skip("cannot write to home")
 	}
-	defer os.Remove(tmp.Name())
+	defer func() { _ = os.Remove(tmp.Name()) }()
 	if _, err := tmp.WriteString("HOME_BODY"); err != nil {
 		t.Fatal(err)
 	}
-	tmp.Close()
+	_ = tmp.Close()
 	ref := "@~/" + filepath.Base(tmp.Name())
 	got := expandContextImports(ref, t.TempDir(), map[string]bool{}, 0)
 	if !strings.Contains(got, "HOME_BODY") {

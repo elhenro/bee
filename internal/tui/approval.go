@@ -129,8 +129,10 @@ var approvalChoices = [4]struct {
 	key, label string
 	decision   ApprovalDecision
 }{
-	{"a", "allow once", ApprovalAllow}, {"s", "session", ApprovalSession},
-	{"f", "forever", ApprovalAlways}, {"d", "deny", ApprovalDeny},
+	{"a", "allow once", ApprovalAllow},
+	{"s", "session", ApprovalSession},
+	{"f", "forever", ApprovalAlways},
+	{"d", "deny", ApprovalDeny},
 }
 
 // title names what is being asked: a path outside the project for the

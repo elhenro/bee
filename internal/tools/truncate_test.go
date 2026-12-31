@@ -18,9 +18,10 @@ func TestMain(m *testing.M) {
 	if err != nil {
 		os.Exit(1)
 	}
-	defer os.RemoveAll(dir)
 	_ = os.Setenv("BEE_HOME", dir)
-	os.Exit(m.Run())
+	code := m.Run()
+	_ = os.RemoveAll(dir)
+	os.Exit(code)
 }
 
 func TestTruncate_UnderCapPassthrough(t *testing.T) {
@@ -82,6 +83,7 @@ func TestTruncate_CutLandsOnNewline(t *testing.T) {
 	if !strings.HasSuffix(head, "a") || strings.HasSuffix(head, "\n") {
 		// head must end with a full line — last char is last char of a "aaa..." line
 		// (we trimmed up to but not including the trailing \n of that line)
+		t.Fatalf("head does not end on a full line boundary: %q", head)
 	}
 	// stronger check: the last newline in head should be followed only by a
 	// full line (no partial). Reconstruct: every line in head must be 80 chars

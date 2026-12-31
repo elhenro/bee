@@ -78,7 +78,7 @@ func TestScanCapsAtMaxEntries(t *testing.T) {
 	for i := range MaxEntries + 20 {
 		p := filepath.Join(dir, "m"+itoa3(i)+".md")
 		body := "---\nname: m\ndescription: d\ntags: [misc]\npriority: 3\nexpires: never\n---\n"
-		os.WriteFile(p, []byte(body), 0o644)
+		_ = os.WriteFile(p, []byte(body), 0o644)
 	}
 	entries, err := ScanStore(context.Background(), dir)
 	if err != nil {

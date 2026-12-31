@@ -31,7 +31,6 @@ type fakeSide struct {
 	costOpened        bool
 	usageOpened       bool
 	thinking          string
-	thinkErr          error
 	role              string
 	roleErr           error
 	yolo              bool
@@ -94,10 +93,12 @@ func (f *fakeSide) UsageText() string               { return "usage overview" }
 func (f *fakeSide) ForkSession(id string) error     { f.forkCalled = true; f.forkedFrom = id; return nil }
 func (f *fakeSide) CloneSession() error             { f.cloneCalled = true; return nil }
 func (f *fakeSide) OpenRewind() error               { f.openRewindCalled = true; return f.openRewindErr }
+
 func (f *fakeSide) SaveCheckpoint(label string) (string, error) {
 	f.savedLabel = label
 	return f.savedSHA, f.saveCheckpointErr
 }
+
 func (f *fakeSide) Login(_ context.Context, p string) error {
 	f.loginProvider = p
 	return f.loginErr
@@ -109,7 +110,6 @@ func (f *fakeSide) SaveAPIKey(p, k string) error {
 }
 func (f *fakeSide) LoginStatus() []ProviderAuth { return f.loginStatus }
 func (f *fakeSide) OpenLogin() error            { f.openLoginCalled = true; return f.openLoginErr }
-func (f *fakeSide) OpenTutorial() error         { return nil }
 func (f *fakeSide) SetRole(role string) error {
 	if f.roleErr != nil {
 		return f.roleErr
@@ -142,6 +142,7 @@ func (f *fakeSide) OpenResume() error {
 // fake returns an error so the /role command falls back to its inline
 // "role: <role>" path — which is what the tests assert.
 func (f *fakeSide) OpenRolePicker() error { return errors.New("no picker") }
+
 func (f *fakeSide) SetVerbose(v bool) error {
 	f.verbose = v
 	f.verboseSet = true
@@ -153,12 +154,14 @@ func (f *fakeSide) SetShowThoughts(v bool) error {
 	f.showThoughtsSet = true
 	return nil
 }
+
 func (f *fakeSide) GetShowThoughts() bool {
 	if !f.showThoughtsSet {
 		return true
 	}
 	return f.showThoughts
 }
+
 func (f *fakeSide) SetCompact(v bool) error {
 	f.compact = v
 	f.compactSet = true
@@ -218,6 +221,7 @@ func (f *fakeSide) ListTools() []ToolInfo {
 		{Name: "read", Description: "read", Disabled: f.toolDisabled["read"], UserDefined: false},
 	}
 }
+
 func (f *fakeSide) SetToolDisabled(name string, dis bool) error {
 	if f.toolDisabled == nil {
 		f.toolDisabled = map[string]bool{}
@@ -226,14 +230,17 @@ func (f *fakeSide) SetToolDisabled(name string, dis bool) error {
 	f.lastToolToggle = name
 	return f.setToolErr
 }
+
 func (f *fakeSide) AddUserTool(name, cmd, desc string) error {
 	f.addedTool = struct{ name, cmd, desc string }{name, cmd, desc}
 	return f.addToolErr
 }
+
 func (f *fakeSide) RemoveUserTool(name string) error {
 	f.removedTool = name
 	return f.removeToolErr
 }
+
 func (f *fakeSide) OpenToolsPane() error {
 	f.openToolsCalled = true
 	return f.openToolsErr
@@ -244,7 +251,7 @@ func (f *fakeSide) VisionFallback(_, _, _ string) (string, error) { return "", n
 func TestRegisterBuiltins_Names(t *testing.T) {
 	r := NewRegistry()
 	RegisterBuiltins(r)
-	want := []string{"compact", "model", "resume", "rewind", "checkpoint", "new", "clear", "copy", "quit", "exit", "help", "tree", "cost", "usage", "fork", "clone", "login", "logout", "tutorial", "role", "effort", "iterations", "iter", "settings", "tools", "browser", "vision", "bg", "agent", "attach", "agents", "goal", "init", "remote-control", "stop", "watchdog", "handoff", "edit", "vim", "term"}
+	want := []string{"compact", "model", "resume", "rewind", "checkpoint", "new", "clear", "copy", "quit", "exit", "help", "tree", "cost", "usage", "fork", "clone", "login", "logout", "role", "effort", "iterations", "iter", "settings", "tools", "browser", "vision", "bg", "agent", "attach", "agents", "goal", "init", "remote-control", "stop", "watchdog", "handoff", "edit", "vim", "term"}
 	for _, n := range want {
 		if _, ok := r.Get(n); !ok {
 			t.Errorf("missing builtin %q", n)

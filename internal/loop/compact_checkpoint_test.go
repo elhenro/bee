@@ -60,7 +60,7 @@ func TestCompact_PersistsCheckpoint(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Open: %v", err)
 	}
-	t.Cleanup(func() { roll.Close() })
+	t.Cleanup(func() { _ = roll.Close() })
 
 	msgs := []types.Message{
 		idMsg("m1", types.RoleUser, "1"),
@@ -112,7 +112,7 @@ func TestPrepareResume_CompactsOversizedSeed(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Open: %v", err)
 	}
-	t.Cleanup(func() { roll.Close() })
+	t.Cleanup(func() { _ = roll.Close() })
 
 	// big history: ~40k estimated tokens (len/4) clears the scaled threshold on
 	// the 32k local-provider budget floor.

@@ -68,7 +68,7 @@ func buildZzzEngine(cfg config.Config, prov llm.Provider, app approval.Approver,
 	registerSkillTools(reg, skillReg, cfg, cwd)
 	eng := newHeadlessEngine(prov, reg, skillReg, cfg, cwd, roll, out)
 	eng.Waggle = waggleManagerLearning(cfg, waggleProject(cwd))
-	return eng, func() { roll.Close() }, nil
+	return eng, func() { _ = roll.Close() }, nil
 }
 
 // waggleProject keys the waggle store by the repo, not by the run's worktree:

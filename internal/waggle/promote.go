@@ -2,11 +2,11 @@ package waggle
 
 import (
 	"fmt"
+	"maps"
 	"slices"
 	"strings"
 
-	yaml "github.com/goccy/go-yaml"
-
+	fmparse "github.com/elhenro/bee/internal/frontmatter"
 	"github.com/elhenro/bee/internal/safety"
 )
 
@@ -55,12 +55,62 @@ type routeStep struct {
 }
 
 // marshal renders a waggle file: the YAML header plus a one-line body.
-func marshal(fm frontmatter, body string) (string, error) {
-	y, err := yaml.Marshal(fm)
-	if err != nil {
-		return "", err
+func marshal(fm frontmatter, body string) string {
+	var b strings.Builder
+	b.WriteString("---\n")
+	writeScalar(&b, "name", fm.Name)
+	writeScalar(&b, "type", fm.Type)
+	writeScalar(&b, "description", fm.Description)
+	writeStringList(&b, "tools", fm.Tools)
+	writeScalar(&b, "origin", fm.Origin)
+	writeScalar(&b, "scope", fm.Scope)
+	writeStringList(&b, "params", fm.Params)
+	writeStringList(&b, "exec", fm.Exec)
+	fmt.Fprintf(&b, "uses: %d\n", fm.Uses)
+	fmt.Fprintf(&b, "yield: %d\n", fm.Yield)
+	if fm.Disabled {
+		b.WriteString("disabled: true\n")
 	}
-	return "---\n" + string(y) + "---\n" + body + "\n", nil
+	if len(fm.Route) > 0 {
+		b.WriteString("route:\n")
+		for _, st := range fm.Route {
+			fmt.Fprintf(&b, "- tool: %s\n", fmparse.Quote(st.Tool))
+			if len(st.Args) == 0 {
+				continue
+			}
+			b.WriteString("  args:\n")
+			for _, k := range slices.Sorted(maps.Keys(st.Args)) {
+				fmt.Fprintf(&b, "    %s: %s\n", fmparse.Quote(k), fmparse.Quote(st.Args[k]))
+			}
+		}
+	}
+	if len(fm.Steps) > 0 {
+		b.WriteString("steps:\n")
+		for _, st := range fm.Steps {
+			fmt.Fprintf(&b, "- id: %s\n", fmparse.Quote(st.ID))
+			fmt.Fprintf(&b, "  kind: %s\n", fmparse.Quote(st.Kind))
+			fmt.Fprintf(&b, "  description: %s\n", fmparse.Quote(st.Description))
+			fmt.Fprintf(&b, "  run: %s\n", fmparse.Quote(st.Run))
+		}
+	}
+	b.WriteString("---\n")
+	b.WriteString(body)
+	b.WriteString("\n")
+	return b.String()
+}
+
+func writeScalar(b *strings.Builder, key, val string) {
+	fmt.Fprintf(b, "%s: %s\n", key, fmparse.Quote(val))
+}
+
+func writeStringList(b *strings.Builder, key string, vals []string) {
+	if len(vals) == 0 {
+		return
+	}
+	fmt.Fprintf(b, "%s:\n", key)
+	for _, v := range vals {
+		fmt.Fprintf(b, "- %s\n", fmparse.Quote(v))
+	}
 }
 
 // stepCommands renders a candidate's steps as shell command lines: the joined
@@ -123,7 +173,7 @@ func Render(name string, c Candidate, scope Scope) (string, bool) {
 		return "", false
 	}
 	_, paramNames := assignParams(c.Params)
-	md, err := marshal(frontmatter{
+	md := marshal(frontmatter{
 		Name:        name,
 		Type:        "exec",
 		Description: describe(c.Steps, paramNames),
@@ -134,7 +184,7 @@ func Render(name string, c Candidate, scope Scope) (string, bool) {
 		Exec:        []string{"bash", "-c", script},
 		Route:       routeOf(c),
 	}, "Crystallized read-only route. Auto-generated waggle.")
-	return md, err == nil
+	return md, true
 }
 
 // assignParams maps each varying (step,key) to a 1-based positional ordinal and

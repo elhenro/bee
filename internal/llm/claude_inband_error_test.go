@@ -22,8 +22,10 @@ func streamErrFor(t *testing.T, errType string) error {
 	}))
 	defer srv.Close()
 	p := NewClaude(ClaudeConfig{Name: "c", BaseURL: srv.URL, EnvKey: "CLAUDE_INBAND_KEY"})
-	ch, err := p.Stream(context.Background(), Request{Model: "m", Stream: true,
-		Messages: []types.Message{{Role: types.RoleUser, Content: []types.ContentBlock{{Type: types.BlockText, Text: "x"}}}}})
+	ch, err := p.Stream(context.Background(), Request{
+		Model: "m", Stream: true,
+		Messages: []types.Message{{Role: types.RoleUser, Content: []types.ContentBlock{{Type: types.BlockText, Text: "x"}}}},
+	})
 	if err != nil {
 		t.Fatal(err)
 	}

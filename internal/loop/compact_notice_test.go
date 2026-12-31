@@ -46,8 +46,10 @@ func TestEmitCompactNoticeNoopWhenUnchanged(t *testing.T) {
 }
 
 func TestDropEphemeral(t *testing.T) {
-	note := types.Message{Role: types.RoleAssistant, Ephemeral: true,
-		Content: []types.ContentBlock{{Type: types.BlockText, Text: "card"}}}
+	note := types.Message{
+		Role: types.RoleAssistant, Ephemeral: true,
+		Content: []types.ContentBlock{{Type: types.BlockText, Text: "card"}},
+	}
 	msgs := []types.Message{mkMsg(types.RoleUser, "a"), note, mkMsg(types.RoleAssistant, "b")}
 
 	out := dropEphemeral(msgs)

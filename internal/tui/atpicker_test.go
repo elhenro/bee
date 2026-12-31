@@ -13,8 +13,8 @@ import (
 
 func TestAtPicker_FilterMatches(t *testing.T) {
 	dir := t.TempDir()
-	os.MkdirAll(filepath.Join(dir, "internal", "tui"), 0o755)
-	os.WriteFile(filepath.Join(dir, "internal", "tui", "app.go"), nil, 0o644)
+	mustMkdirAll(t, filepath.Join(dir, "internal", "tui"))
+	mustWriteFile(t, filepath.Join(dir, "internal", "tui", "app.go"), nil)
 	p := NewAtPicker(dir)
 	if len(p.matches) != 0 || p.index != nil {
 		t.Fatal("a new picker lists nothing until its walk lands")
@@ -25,7 +25,9 @@ func TestAtPicker_FilterMatches(t *testing.T) {
 		t.Fatal("want some initial matches")
 	}
 	// typing filters the in-memory index, no disk walk
-	os.Remove(filepath.Join(dir, "internal", "tui", "app.go"))
+	if err := os.Remove(filepath.Join(dir, "internal", "tui", "app.go")); err != nil {
+		t.Fatal(err)
+	}
 	p, _ = p.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune("tui")})
 	if len(p.matches) != 1 {
 		t.Fatalf("want 1 match for \"tui\" from the index, got %v", p.matches)
@@ -40,8 +42,8 @@ func TestAtPicker_FilterMatches(t *testing.T) {
 // walk for another root or a closed picker is dropped.
 func TestAtPicker_IndexArrivesLate(t *testing.T) {
 	dir := t.TempDir()
-	os.WriteFile(filepath.Join(dir, "alpha.go"), nil, 0o644)
-	os.WriteFile(filepath.Join(dir, "beta.go"), nil, 0o644)
+	mustWriteFile(t, filepath.Join(dir, "alpha.go"), nil)
+	mustWriteFile(t, filepath.Join(dir, "beta.go"), nil)
 	p := NewAtPicker(dir)
 	p.Active = true
 	p, _ = p.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune("bet")})

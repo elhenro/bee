@@ -26,7 +26,7 @@ func responsesUsage(u *wire.ResponsesUsage) *Usage {
 
 // nonStreamLoop reads a single JSON body and emits the equivalent events.
 func (p *ChatGPTProvider) nonStreamLoop(ctx context.Context, resp *http.Response, out chan<- Event) {
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	defer close(out)
 
 	var body wire.ResponsesEventBody
@@ -155,7 +155,7 @@ func (s *respStream) handle(ctx context.Context, out chan<- Event, payload []byt
 
 // streamLoop parses the Responses SSE stream.
 func (p *ChatGPTProvider) streamLoop(ctx context.Context, resp *http.Response, out chan<- Event) {
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	defer close(out)
 
 	s := &respStream{name: p.cfg.Name, calls: map[string]*respCall{}}

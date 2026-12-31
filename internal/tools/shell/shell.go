@@ -153,7 +153,7 @@ func (t *Tool) Run(ctx context.Context, input map[string]any) (tools.Result, err
 	defer cancel()
 
 	shellBin, finalCmd := t.buildInvocation(cmdStr)
-	cmd := exec.CommandContext(runCtx, shellBin, "-c", finalCmd)
+	cmd := exec.CommandContext(runCtx, shellBin, "-c", finalCmd) //nolint:gosec // shell tool intentionally executes the requested command
 	cmd.Dir = cwd
 	buf := tools.NewCapBuffer(captureHead, captureTail)
 	var out io.Writer = buf

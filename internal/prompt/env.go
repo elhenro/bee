@@ -19,6 +19,7 @@ func getCwd() string {
 // git repo / git is unavailable. Cheap (cached internally per process
 // would be nicer but assemble runs once per turn).
 func gitRootFor(dir string) string {
+	//nolint:gosec // fixed git subcommand, dir passed as an argument with no shell
 	cmd := exec.Command("git", "-C", dir, "rev-parse", "--show-toplevel")
 	out, err := cmd.Output()
 	if err != nil {

@@ -55,6 +55,7 @@ func (p *GeminiProvider) Stream(ctx context.Context, req Request) (<-chan Event,
 		return nil, fmt.Errorf("marshal request: %w", err)
 	}
 	url := strings.TrimRight(p.cfg.BaseURL, "/") + "/models/" + req.Model + ":streamGenerateContent?alt=sse"
+	//nolint:bodyclose // resp.Body is closed by streamLoop run in the goroutine below
 	resp, err := postJSON(ctx, p.client, "gemini", url, body, func(r *http.Request) {
 		setJSONHeaders(r, true)
 		// key via header, never the URL query: a *url.Error from a transport failure
@@ -81,7 +82,7 @@ func (p *GeminiProvider) Stream(ctx context.Context, req Request) (<-chan Event,
 // per-chunk — only once at end of stream — so usage from the final chunk is
 // preserved.
 func (p *GeminiProvider) streamLoop(ctx context.Context, resp *http.Response, out chan<- Event) {
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	defer close(out)
 
 	stopReason := ""

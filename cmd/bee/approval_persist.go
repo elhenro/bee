@@ -29,7 +29,7 @@ func PersistAllowlistEntry(key string) error {
 	path := config.ConfigPath()
 	// same lock the settings picker takes, so toggles and grants don't lose each other's write
 	defer flock.Lock(path)()
-	data, err := os.ReadFile(path)
+	data, err := os.ReadFile(path) //nolint:gosec // config path from bee home
 	if err != nil && !os.IsNotExist(err) {
 		return fmt.Errorf("read %s: %w", path, err)
 	}
@@ -63,8 +63,10 @@ func PersistAllowlistEntry(key string) error {
 	return atomicWriteApproval(path, out)
 }
 
-var sandboxHeaderRe = regexp.MustCompile(`(?m)^[ \t]*\[sandbox\][ \t]*(#.*)?$`)
-var allowlistKeyRe = regexp.MustCompile(`(?m)^[ \t]*command_allowlist[ \t]*=`)
+var (
+	sandboxHeaderRe = regexp.MustCompile(`(?m)^[ \t]*\[sandbox\][ \t]*(#.*)?$`)
+	allowlistKeyRe  = regexp.MustCompile(`(?m)^[ \t]*command_allowlist[ \t]*=`)
+)
 
 // insertAllowlistEntry splices key into sandbox.command_allowlist in the raw
 // TOML text, preserving everything else byte for byte. ok=false means the
@@ -139,7 +141,7 @@ func quoteTOML(s string) string {
 // existing file's mode (0600 for a new one).
 func atomicWriteApproval(path string, out []byte) error {
 	dir := filepath.Dir(path)
-	if err := os.MkdirAll(dir, 0o755); err != nil {
+	if err := os.MkdirAll(dir, 0o750); err != nil {
 		return fmt.Errorf("mkdir %s: %w", dir, err)
 	}
 	mode := os.FileMode(0o600)
@@ -159,7 +161,7 @@ func persistVisionModel(model string, hasVision bool) error {
 	path := config.ConfigPath()
 	defer flock.Lock(path)()
 	root := map[string]any{}
-	data, err := os.ReadFile(path)
+	data, err := os.ReadFile(path) //nolint:gosec // config path from bee home
 	if err != nil && !os.IsNotExist(err) {
 		return fmt.Errorf("read %s: %w", path, err)
 	}

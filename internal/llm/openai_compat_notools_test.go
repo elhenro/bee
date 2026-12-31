@@ -23,7 +23,7 @@ func TestOpenAICompat_RetriesWithoutToolsOn400(t *testing.T) {
 		}
 		atomic.AddInt32(&withoutTools, 1)
 		w.Header().Set("Content-Type", "text/event-stream")
-		fmt.Fprint(w, "data: {\"choices\":[{\"delta\":{\"content\":\"ok\"},\"finish_reason\":\"stop\"}]}\n\ndata: [DONE]\n\n")
+		_, _ = fmt.Fprint(w, "data: {\"choices\":[{\"delta\":{\"content\":\"ok\"},\"finish_reason\":\"stop\"}]}\n\ndata: [DONE]\n\n")
 	})
 	req := Request{Model: "tiny", Stream: true, Tools: []ToolSpec{{Name: "bash", Schema: map[string]any{"type": "object"}}}}
 	for round := 1; round <= 2; round++ {

@@ -154,7 +154,7 @@ func Defaults() Config {
 				WireAPI:      "responses",
 				EnvKey:       "",
 				DefaultModel: "gpt-5.4-mini",
-				OAuth: &OAuthConfig{
+				OAuth: &OAuthConfig{ //nolint:gosec // public OpenAI OAuth client_id, not a secret
 					ClientID:          "app_EMoamEEZ73f0CkXaXp7hrann",
 					AuthorizeEndpoint: "https://auth.openai.com/oauth/authorize",
 					TokenEndpoint:     "https://auth.openai.com/oauth/token",

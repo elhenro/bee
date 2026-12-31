@@ -29,22 +29,14 @@ func (m *Model) flush() tea.Cmd {
 		m.pendingFlushedPrefix = ""
 		return nil
 	}
-	// intro still owns the scrollback gate (animation playing or pulse). To
-	// keep the banner anchored at the top we used to drop the flush entirely,
-	// but that hid user submits made during intro until the next flush after
-	// turnDone — the user wouldn't see their prompt until generation
-	// finished. Fast-forward: push the settled banner now, then proceed so
-	// messages slot in below it.
+	// anchor the startup banner at the top of scrollback before the first
+	// flushed message, then it is never drawn in the live region again.
 	var texts []string
-	if m.introActive || m.introDone {
-		if m.width > 0 {
-			texts = append(texts, renderIntroPlaceholder(m.width, introPulseFrames))
+	if !m.bannerDone {
+		if m.showBanner && m.width > 0 {
+			texts = append(texts, buildIntroBannerLine(m.width, true))
 		}
-		m.introActive = false
-		m.introFrames = nil
-		m.introIdx = 0
-		m.introDone = false
-		m.introDoneFrame = 0
+		m.bannerDone = true
 	}
 	pending := m.messages[m.printedCount:]
 	m.printedCount = len(m.messages)
@@ -135,12 +127,6 @@ func (m *Model) dropFlushed() {
 // the per-delta cost negligible.
 func (m *Model) maybeFlushPartialHead() tea.Cmd {
 	if !m.progressiveStream || m.partial == "" || m.height <= 0 || m.width <= 0 {
-		return nil
-	}
-	// same anchor as flush(): nothing escapes to scrollback while the intro
-	// pulse is still running, otherwise stream head lines would push the
-	// banner down off the top of the conversation.
-	if m.introActive || m.introDone {
 		return nil
 	}
 	flushedLen := len(m.streamFlushed)

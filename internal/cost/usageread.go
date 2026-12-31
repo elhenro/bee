@@ -31,14 +31,14 @@ func ReadUsage() ([]UsageRecord, error) {
 	if path == "" {
 		return nil, nil
 	}
-	f, err := os.Open(path)
+	f, err := os.Open(path) //nolint:gosec // path under bee home
 	if err != nil {
 		if os.IsNotExist(err) {
 			return nil, nil
 		}
 		return nil, err
 	}
-	defer f.Close()
+	defer func() { _ = f.Close() }()
 
 	var r io.Reader = f
 	if fi, statErr := f.Stat(); statErr == nil && fi.Size() > usageLogSoftCap {

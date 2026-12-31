@@ -43,12 +43,13 @@ func TestWrap_HelperMissing_DegradesGracefully(t *testing.T) {
 	p := Policy{Scope: ReadOnly, Cwd: "/tmp"}
 	got, err := Wrap(p, cmd)
 
-	if runtime.GOOS == "windows" {
+	switch runtime.GOOS {
+	case "windows":
 		// windows stub returns ErrUnsupported regardless of helper state
 		if !errors.Is(err, ErrUnsupported) {
 			t.Fatalf("windows err = %v, want ErrUnsupported", err)
 		}
-	} else if runtime.GOOS == "darwin" || runtime.GOOS == "linux" {
+	case "darwin", "linux":
 		if !errors.Is(err, ErrHelperMissing) {
 			t.Fatalf("err = %v, want ErrHelperMissing", err)
 		}

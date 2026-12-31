@@ -12,7 +12,7 @@ import (
 
 // nonStreamLoop drains a single JSON body and emits the equivalent events.
 func (p *OpenAICompatProvider) nonStreamLoop(ctx context.Context, resp *http.Response, out chan<- Event) {
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	defer close(out)
 
 	var body struct {
@@ -132,7 +132,7 @@ func (s *compatStream) handle(ctx context.Context, out chan<- Event, payload []b
 // streamLoop parses an SSE stream, threading tool-call deltas through an
 // accumulator and emitting per-chunk events.
 func (p *OpenAICompatProvider) streamLoop(ctx context.Context, resp *http.Response, out chan<- Event) {
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	defer close(out)
 
 	s := &compatStream{name: p.cfg.Name, acc: wire.NewToolCallAccumulator()}

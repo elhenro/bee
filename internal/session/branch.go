@@ -34,7 +34,7 @@ func Fork(srcID, fromMsgID string) (*Rollout, error) {
 	ctx := context.Background()
 	for _, m := range keep {
 		if err := r.Append(ctx, m); err != nil {
-			r.Close()
+			_ = r.Close()
 			return nil, err
 		}
 	}

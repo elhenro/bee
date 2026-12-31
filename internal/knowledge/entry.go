@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/goccy/go-yaml"
+	fmparse "github.com/elhenro/bee/internal/frontmatter"
 )
 
 // FrontmatterMaxLines bounds the byte budget for header parsing. anything
@@ -28,6 +28,7 @@ func ReadEntry(path string) (Entry, error) {
 	e := Entry{Path: path, Name: nameFromPath(path), Priority: DefaultPriority, Modified: info.ModTime()}
 	fm, err := readFrontmatter(path)
 	if err != nil {
+		//nolint:nilerr // unparseable frontmatter degrades to a name-only record
 		return e, nil
 	}
 	if name := strings.TrimSpace(fm.Name); name != "" {
@@ -107,11 +108,12 @@ func EndOfDay(midnight time.Time) time.Time { return midnight.Add(24*time.Hour -
 // fenced by `---`. anything missing or malformed surfaces as an error so
 // the caller can degrade to a name-only entry.
 func readFrontmatter(path string) (fm frontmatter, err error) {
+	//nolint:gosec // path is a knowledge store file resolved by the caller
 	f, err := os.Open(path)
 	if err != nil {
 		return fm, err
 	}
-	defer f.Close()
+	defer func() { _ = f.Close() }()
 
 	sc := bufio.NewScanner(f)
 	sc.Buffer(make([]byte, 64*1024), 512*1024)
@@ -121,7 +123,7 @@ func readFrontmatter(path string) (fm frontmatter, err error) {
 	var lines []string
 	for i := 1; i < FrontmatterMaxLines && sc.Scan(); i++ {
 		if strings.TrimSpace(sc.Text()) == "---" {
-			return fm, yaml.Unmarshal([]byte(strings.Join(lines, "\n")), &fm)
+			return fm, fmparse.Unmarshal([]byte(strings.Join(lines, "\n")), &fm)
 		}
 		lines = append(lines, sc.Text())
 	}
@@ -133,6 +135,7 @@ func readFrontmatter(path string) (fm frontmatter, err error) {
 
 // Body returns the record's content with the frontmatter stripped.
 func Body(path string) (string, error) {
+	//nolint:gosec // path is a knowledge store file resolved by the caller
 	data, err := os.ReadFile(path)
 	if err != nil {
 		return "", err

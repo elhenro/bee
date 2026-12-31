@@ -282,6 +282,5 @@ type Model struct {
 	costState
 	introState
 	updateState
-	tutorialFlow
 	goalLoop
 }

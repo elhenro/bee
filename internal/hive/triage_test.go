@@ -1,6 +1,9 @@
 package hive
 
-import "testing"
+import (
+	"context"
+	"testing"
+)
 
 func TestParseTriageSimple(t *testing.T) {
 	cases := []struct {
@@ -25,14 +28,14 @@ func TestParseTriageSimple(t *testing.T) {
 }
 
 func TestTriageSimple_NilProviderIsComplex(t *testing.T) {
-	if TriageSimple(nil, nil, "m", "task") {
+	if TriageSimple(context.Background(), nil, "m", "task") {
 		t.Error("nil provider must default to complex (false)")
 	}
 }
 
 func TestTriageSimple_EmptyTaskIsComplex(t *testing.T) {
 	// empty task short-circuits to complex before any provider call
-	if TriageSimple(nil, nil, "m", "   ") {
+	if TriageSimple(context.Background(), nil, "m", "   ") {
 		t.Error("empty task must default to complex (false)")
 	}
 }

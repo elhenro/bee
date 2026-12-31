@@ -38,7 +38,7 @@ func MainRepoRoot(dir string) (string, error) {
 	}
 	common, err := gitRun(top, "rev-parse", "--git-common-dir")
 	if err != nil {
-		return top, nil
+		return top, nil //nolint:nilerr // non-git directories fall back to their own path
 	}
 	if !filepath.IsAbs(common) {
 		common = filepath.Join(top, common)
@@ -168,7 +168,7 @@ func SaveBlockedPatch(id string, iter int, dir string) error {
 	status, _ := gitRun(dir, "status", "--porcelain")
 	diff, _ := gitRun(dir, "diff", "HEAD")
 	var b strings.Builder
-	b.WriteString(fmt.Sprintf("# zzz blocked-iter %d\n# status (porcelain):\n", iter))
+	fmt.Fprintf(&b, "# zzz blocked-iter %d\n# status (porcelain):\n", iter)
 	if status == "" {
 		b.WriteString("# (clean)\n")
 	} else {
@@ -179,7 +179,7 @@ func SaveBlockedPatch(id string, iter int, dir string) error {
 	b.WriteString(diff)
 	b.WriteString("\n")
 	path := filepath.Join(runDir, fmt.Sprintf("blocked-%d.patch", iter))
-	return os.WriteFile(path, []byte(b.String()), 0o644)
+	return os.WriteFile(path, []byte(b.String()), 0o600)
 }
 
 // looksConventional checks if subject already has a conventional prefix so

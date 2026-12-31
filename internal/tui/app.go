@@ -114,9 +114,6 @@ func (m Model) Init() tea.Cmd {
 	if resumed {
 		cmds = append(cmds, func() tea.Msg { return initFlushMsg{} })
 	}
-	if m.introActive && !resumed {
-		cmds = append(cmds, introTickCmd())
-	}
 	if m.role == "queen" {
 		cmds = append(cmds, m.glowTick())
 	}

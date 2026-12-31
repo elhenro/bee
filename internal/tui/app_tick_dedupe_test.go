@@ -24,14 +24,14 @@ func TestLoaderTick_DuplicateChainCollapses(t *testing.T) {
 	if cmd == nil || m.loaderFrame != 1 {
 		t.Fatalf("first tick must advance and rearm: frame=%d cmd=%v", m.loaderFrame, cmd != nil)
 	}
-	stalls := m.loaderStallFrames
+	sample := m.loaderSampleChars
 	nm, cmd = m.Update(tick)
 	m = nm.(Model)
 	if cmd != nil {
 		t.Error("duplicate tick must not rearm")
 	}
-	if m.loaderFrame != 1 || m.loaderStallFrames != stalls {
-		t.Errorf("duplicate tick must not sample: frame=%d stall=%d->%d", m.loaderFrame, stalls, m.loaderStallFrames)
+	if m.loaderFrame != 1 || m.loaderSampleChars != sample {
+		t.Errorf("duplicate tick must not sample: frame=%d sample=%d->%d", m.loaderFrame, sample, m.loaderSampleChars)
 	}
 }
 

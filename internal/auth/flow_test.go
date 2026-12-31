@@ -111,13 +111,13 @@ func TestLogin_StateMismatch(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer srv.Close()
+	defer func() { _ = srv.Close() }()
 	// simulate provider redirect with wrong state
 	resp, err := http.Get(srv.URL + "?code=c&state=wrong")
 	if err != nil {
 		t.Fatal(err)
 	}
-	resp.Body.Close()
+	_ = resp.Body.Close()
 	select {
 	case res := <-srv.Result:
 		if res.State != "wrong" {
@@ -146,9 +146,11 @@ func TestLogin_FullFlow(t *testing.T) {
 		// fire the callback in a goroutine so the response can complete
 		go func() {
 			u := redir + "?code=abc&state=" + url.QueryEscape(state)
-			_, _ = http.Get(u)
+			if resp, err := http.Get(u); err == nil {
+				_ = resp.Body.Close()
+			}
 		}()
-		fmt.Fprint(w, "ok")
+		_, _ = fmt.Fprint(w, "ok")
 	}))
 	defer authSrv.Close()
 
@@ -159,7 +161,9 @@ func TestLogin_FullFlow(t *testing.T) {
 	openURL = func(u string) error {
 		// fire-and-forget GET to authorize
 		go func() {
-			_, _ = http.Get(u)
+			if resp, err := http.Get(u); err == nil {
+				_ = resp.Body.Close()
+			}
 		}()
 		return nil
 	}

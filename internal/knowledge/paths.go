@@ -101,7 +101,7 @@ func slugifyPath(name string) string {
 
 func djb2(s string) string {
 	var h uint64 = 5381
-	for i := 0; i < len(s); i++ {
+	for i := range len(s) {
 		h = (h * 33) ^ uint64(s[i])
 	}
 	return strconv.FormatUint(h, 36)

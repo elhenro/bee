@@ -156,7 +156,6 @@ func (m Model) runSlash(text string) (tea.Model, tea.Cmd) {
 		{&m.costRequested, openCostMsg{}},
 		{&m.usageRequested, openUsageMsg{}},
 		{&m.loginRequested, openLoginMsg{}},
-		{&m.tutorialRequested, openTutorialMsg{}},
 		{&m.roleRequested, openRoleMsg{}},
 		{&m.effortRequested, openEffortMsg{}},
 		{&m.settingsRequested, openSettingsMsg{}},

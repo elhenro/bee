@@ -32,8 +32,10 @@ func narrowTranscript() []types.Message {
 		resultMsg("r1", numbered(20, "code"), false),
 		useMsg("b1", "bash", map[string]any{"command": "gofmt -l . && go vet ./... && go build ./... && go test ./..."}),
 		resultMsg("b1", "internal/server/handler.go\n"+strings.Repeat("a long output row ", 6)+"\nok", false),
-		useMsg("e1", "edit", map[string]any{"path": "internal/server/handler.go",
-			"old": "\t\tReadTimeout: 5 * time.Second,\n", "new": "\t\tReadTimeout:  5 * time.Second,\n\t\tWriteTimeout: 10 * time.Second,\n"}),
+		useMsg("e1", "edit", map[string]any{
+			"path": "internal/server/handler.go",
+			"old":  "\t\tReadTimeout: 5 * time.Second,\n", "new": "\t\tReadTimeout:  5 * time.Second,\n\t\tWriteTimeout: 10 * time.Second,\n",
+		}),
 		resultMsg("e1", "edited internal/server/handler.go", false),
 		useMsg("p1", "apply_patch", map[string]any{"patch": patch}),
 		resultMsg("p1", "patched s.go", false),

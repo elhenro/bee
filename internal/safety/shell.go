@@ -30,8 +30,10 @@ const cmdPos = "(?:^|[;&|(\\n`{!]|\\$\\()\\s*" +
 // cannot hide a real invocation. a bare word followed by prose passes.
 const diskTool = `(?:mkfs(?:\.[a-z0-9]+)?|fdisk|parted)\b`
 
-var diskFormat = regexp.MustCompile(cmdPos + diskTool + `|\b` + diskTool + `\s+(?:-\w|/dev/)`)
-var diskutilErase = regexp.MustCompile(`(?i)` + cmdPos + `diskutil\s+(?:erase|secureErase|zeroDisk|randomDisk|partitionDisk|reformat)`)
+var (
+	diskFormat    = regexp.MustCompile(cmdPos + diskTool + `|\b` + diskTool + `\s+(?:-\w|/dev/)`)
+	diskutilErase = regexp.MustCompile(`(?i)` + cmdPos + `diskutil\s+(?:erase|secureErase|zeroDisk|randomDisk|partitionDisk|reformat)`)
+)
 
 // CheckShellCommand heuristically blocks commands that almost certainly mean
 // the model went off the rails. user approval is the primary gate; this just

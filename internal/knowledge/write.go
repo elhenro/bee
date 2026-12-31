@@ -11,9 +11,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/goccy/go-yaml"
-
 	"github.com/elhenro/bee/internal/atomicfile"
+	fmparse "github.com/elhenro/bee/internal/frontmatter"
 )
 
 // slugPattern permits a tight set of leaf-name characters so the index and
@@ -30,7 +29,7 @@ func WriteRecord(dir string, r Record) (string, error) {
 	if err := validate(r.Entry); err != nil {
 		return "", err
 	}
-	if err := os.MkdirAll(dir, 0o755); err != nil {
+	if err := os.MkdirAll(dir, 0o750); err != nil {
 		return "", err
 	}
 	storeMu.Lock()
@@ -109,25 +108,7 @@ func renderFile(r Record) string {
 // yamlEscape double-quotes when the value contains YAML-sensitive characters or
 // would not read back as the same string (a leading "- ", "? ", "null", ...),
 // otherwise emits as-is so the common case stays readable.
-func yamlEscape(s string) string {
-	if s == "" {
-		return `""`
-	}
-	if strings.ContainsAny(s, ":#'\"\n\r\t[]{},&*!|>%@`") || strings.HasPrefix(s, " ") || strings.HasSuffix(s, " ") || !readsBackPlain(s) {
-		return `"` + yamlQuoter.Replace(s) + `"`
-	}
-	return s
-}
-
-var yamlQuoter = strings.NewReplacer(`\`, `\\`, `"`, `\"`, "\n", `\n`, "\r", `\r`, "\t", `\t`)
-
-// readsBackPlain reports whether s written unquoted parses back to s.
-func readsBackPlain(s string) bool {
-	var v struct {
-		V string `yaml:"v"`
-	}
-	return yaml.Unmarshal([]byte("v: "+s+"\n"), &v) == nil && v.V == s
-}
+func yamlEscape(s string) string { return fmparse.Quote(s) }
 
 // rebuildIndexLocked rewrites INDEX.md from the record files; assumes storeMu
 // is held.

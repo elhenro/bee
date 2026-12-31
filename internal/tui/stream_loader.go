@@ -1,111 +1,62 @@
 package tui
 
 import (
-	"math/rand"
 	"os"
 	"slices"
 	"strings"
-
-	"github.com/charmbracelet/lipgloss"
 )
+
+// LoaderStats carries the live turn figures the busy row renders.
+type LoaderStats struct {
+	InTokens  int
+	OutTokens int
+	// RateTokS is the windowed generation throughput in tok/s.
+	RateTokS float64
+	// Seed picks the per-turn flavor word.
+	Seed int64
+	// figure visibility toggles (/settings).
+	ShowIn   bool
+	ShowOut  bool
+	ShowRate bool
+}
+
+// charsPerToken is the rough chars-per-token divisor for live estimates.
+const charsPerToken = 4.0
 
 // LoaderStyle selects how a running turn signals work. Default is the busy
 // row: one spinner line with elapsed time, token figures and the interrupt
-// hint (see RenderSpinner). Every other value pins a braille animation
-// (BEE_LOADER=<name>): a single painter, the phased pipeline that evolves
-// the longer the wait runs, or the token-stream strip. Pulse..WaggleRun follow
-// the order of brailleNamedPainters, which painterFor and the "random" pick index.
+// hint (see RenderSpinner). LoaderStyleBee pins the single-bee animation
+// (tui.loader / BEE_LOADER) in place of the busy row.
 type LoaderStyle int
 
 const (
-	LoaderStyleDefault   LoaderStyle = iota // busy-row spinner
-	LoaderStylePulse                        // centered bee, gentle wing flap
-	LoaderStyleSwarm                        // multi-particle swarm, scales with width
-	LoaderStyleWave                         // layered sine waves
-	LoaderStyleComet                        // bright head + decaying tail
-	LoaderStyleHex                          // rotating hexagonal outline
-	LoaderStyleRipple                       // concentric ellipses expanding
-	LoaderStyleRain                         // falling drops
-	LoaderStyleOrbit                        // particles on elliptical orbit
-	LoaderStyleBreath                       // bar expanding/contracting from center
-	LoaderStyleStars                        // drifting starfield
-	LoaderStyleForage                       // bees leave hive, drift, return
-	LoaderStyleFigure8                      // waggle-dance lemniscate
-	LoaderStyleVortex                       // 3 nested rotating rings
-	LoaderStyleGust                         // swarm in wind with gust spikes
-	LoaderStyleScatter                      // alarm dispersal + regroup
-	LoaderStyleFlock                        // 3 cohesive bee clusters
-	LoaderStyleDNA                          // double helix
-	LoaderStyleMatrix                       // variable-speed vertical streams
-	LoaderStyleHeartbeat                    // EKG flatline + spike
-	LoaderStyleLightning                    // sudden bolt + decay
-	LoaderStyleSnake                        // segments chasing head
-	LoaderStyleFireworks                    // radiating bursts with gravity
-	LoaderStyleDrunk                        // bee wobbles, drank fermented honey
-	LoaderStyleJar                          // bee trapped, bouncing off jar walls
-	LoaderStyleConga                        // bee conga line, undulating march
-	LoaderStyleQueen                        // queen + 4 attendants procession
-	LoaderStyleDrip                         // fat honey droplet + accumulating pool
-	LoaderStyleMarathon                     // bees racing toward finish line
-	LoaderStyleWaggleRun                    // all bees running left→right, waggle wobble
-	LoaderStylePhased                       // pulse → swarm → orbit → ripple → starfield, by wait time
-	LoaderStyleStrip                        // particle token stream + live in/out readout
+	LoaderStyleDefault LoaderStyle = iota // busy-row spinner
+	LoaderStyleBee                        // pinned bee animation
 )
 
-// spellings besides a painter's own name that BEE_LOADER accepts; swarm/comb/
-// dance/drip and a few more are legacy aliases that map to their nearest
-// braille equivalent so old configs keep working
-var loaderAliases = map[LoaderStyle]string{
-	LoaderStyleDefault:   "default spinner auto",
-	LoaderStylePhased:    "phased braille",
-	LoaderStyleStrip:     "strip stream tokens",
-	LoaderStylePulse:     "bee-flap",
-	LoaderStyleSwarm:     "bee bees",
-	LoaderStyleWave:      "comb",
-	LoaderStyleComet:     "trail",
-	LoaderStyleHex:       "hexagon",
-	LoaderStyleRipple:    "rings",
-	LoaderStyleRain:      "drip honey",
-	LoaderStyleOrbit:     "dance waggle",
-	LoaderStyleBreath:    "breathe",
-	LoaderStyleStars:     "starfield cosmic",
-	LoaderStyleForage:    "hive foraging",
-	LoaderStyleFigure8:   "fig8 lemniscate",
-	LoaderStyleVortex:    "spin tornado",
-	LoaderStyleGust:      "wind breeze",
-	LoaderStyleScatter:   "alarm disperse",
-	LoaderStyleFlock:     "cluster boids",
-	LoaderStyleDNA:       "helix double-helix",
-	LoaderStyleMatrix:    "cascade rain2",
-	LoaderStyleHeartbeat: "ekg pulse-line",
-	LoaderStyleLightning: "bolt strike",
-	LoaderStyleSnake:     "serpent chase",
-	LoaderStyleFireworks: "burst explosion",
-	LoaderStyleDrunk:     "tipsy fermented",
-	LoaderStyleJar:       "trapped stuck",
-	LoaderStyleConga:     "line party",
-	LoaderStyleQueen:     "royal procession",
-	LoaderStyleDrip:      "droplet honey-drop",
-	LoaderStyleMarathon:  "race finish",
-	LoaderStyleWaggleRun: "run directed",
-}
+// legacyLoaderNames are retired loader styles kept as aliases to the pinned
+// bee loader so existing configs keep working.
+var legacyLoaderNames = strings.Fields("strip stream tokens phased braille random rand ? " +
+	"pulse bee bees bee-flap swarm comb wave comet trail hex hexagon ripple rings " +
+	"rain drip honey drip2 droplet honey-drop orbit dance waggle breath breathe " +
+	"stars starfield cosmic forage hive foraging figure8 fig8 lemniscate " +
+	"vortex spin tornado gust wind breeze scatter alarm disperse flock cluster boids " +
+	"dna helix double-helix matrix cascade rain2 heartbeat ekg pulse-line " +
+	"lightning bolt strike snake serpent chase fireworks burst explosion " +
+	"drunk tipsy fermented jar trapped stuck conga line party queen royal procession " +
+	"marathon race finish wagglerun run directed")
 
-// ParseLoaderStyle maps BEE_LOADER values to a style: a painter name, an
-// alias or "random". Unset / unknown → the busy-row spinner.
+// ParseLoaderStyle maps BEE_LOADER / tui.loader values to a style. Unset,
+// "default", "spinner" or "auto" is the busy-row spinner; retired style names
+// map to the pinned bee loader; unknown names fall back to the spinner.
 func ParseLoaderStyle(s string) LoaderStyle {
 	s = strings.ToLower(strings.TrimSpace(s))
-	if s == "random" || s == "rand" || s == "?" {
-		return LoaderStyle(1 + rand.Intn(len(brailleNamedPainters)))
+	switch s {
+	case "", "default", "spinner", "auto":
+		return LoaderStyleDefault
 	}
-	for i, p := range brailleNamedPainters {
-		if p.name == s {
-			return LoaderStyle(i + 1)
-		}
-	}
-	for style, names := range loaderAliases {
-		if slices.Contains(strings.Fields(names), s) {
-			return style
-		}
+	if slices.Contains(legacyLoaderNames, s) {
+		return LoaderStyleBee
 	}
 	return LoaderStyleDefault
 }
@@ -117,36 +68,6 @@ func (r *StreamRenderer) SetLoader(name string) {
 		name = env
 	}
 	r.loaderStyle = ParseLoaderStyle(name)
-}
-
-// animatedCaret renders a tiny 3-cell bee swarm at the tail of a
-// streaming partial. Replaces the old static ▍ caret: when the model
-// paused between deltas (mid-text reasoning, slow tool-call emission,
-// network gap) the static caret gave no signal that work was still in
-// flight — looked stuck. loaderFrame keeps ticking at loaderTickInterval
-// (~120ms) for the full duration of StateStreaming, so the swarm drifts
-// even when no new deltas arrive. Same swarm shape as the
-// LoaderStyleSwarm full-width loader, just shrunk to caret size.
-// pulseStyle alternates color so motion is visible on dim terminals.
-func (r *StreamRenderer) animatedCaret(frame int) string {
-	nf := max(frame, -frame)
-	return r.pulseStyle(nf).Render(renderBrailleCaretSwarm(nf))
-}
-
-// loaderPulsePeriod is the loader color-pulse alternation period in ticks.
-// At loaderTickInterval=120ms, 14 ticks = 1.68s per phase, ~3.36s full cycle.
-// The previous 6-tick period landed 720ms per phase, which on a quiet live
-// region (no think block above to mask the alternation) read as a clear
-// flash. Regression-tested by stream_loader_pulse_test.go.
-const loaderPulsePeriod = 14
-
-// pulseStyle picks the loader color for this frame — alternates between
-// accent and dim every loaderPulsePeriod ticks so the art breathes.
-func (r *StreamRenderer) pulseStyle(nf int) lipgloss.Style {
-	if (nf/loaderPulsePeriod)%2 == 0 {
-		return r.styles.RoleBee
-	}
-	return lipgloss.NewStyle().Foreground(fgSquid)
 }
 
 // loaderCells returns the canvas width in braille cells. The loader sits
@@ -161,110 +82,23 @@ func (r *StreamRenderer) loaderCells() int {
 	return max(r.width-prefix, brailleLoaderMinCells)
 }
 
-// renderLoader draws the streaming-wait animation. The default style is the
-// token-stream strip (particle stream + live in/out readout); named styles
-// are braille painters. Output is always single-row, ~r.width chars wide.
+// renderLoader draws the pinned bee animation.
 func (r *StreamRenderer) renderLoader(frame int) string {
 	nf := max(frame, -frame)
-	if r.isStripLoader() {
-		return r.tokenStripInner(nf)
-	}
-	art := r.painterFor(nf)(nf, r.loaderCells())
-	return r.pulseStyle(nf).Render(art)
+	return r.styles.RoleBee.Render(renderBraillePulse(nf, r.loaderCells()))
 }
 
 // isDefaultLoader reports whether the active style is the busy-row spinner
-// (vs a pinned BEE_LOADER animation).
+// (vs the pinned bee animation).
 func (r *StreamRenderer) isDefaultLoader() bool {
 	return r.loaderStyle == LoaderStyleDefault
 }
 
-// isStripLoader reports whether the token-stream strip is pinned.
-func (r *StreamRenderer) isStripLoader() bool {
-	return r.loaderStyle == LoaderStyleStrip
-}
-
-// tokenStripInner composes the strip loader row: the seeded particle
-// stream on the left and the live in/out readout right-aligned. The readout
-// claims a width budget first; the stream fills whatever cells remain. On a
-// dim terminal the stream alternates accent/dim via pulseStyle; the readout
-// stays quietly dimmed so the numbers don't strobe.
-func (r *StreamRenderer) tokenStripInner(nf int) string {
-	cells := r.loaderCells()
-	// reserve up to ~half the row for figures, capped so the stream always
-	// keeps a visible run on narrow terminals.
-	readoutBudget := cells / 2
-	readout := formatLoaderReadout(r.loaderStats, readoutBudget)
-	rlen := lipgloss.Width(readout)
-
-	streamCells := cells
-	if rlen > 0 {
-		streamCells = cells - rlen - 2 // 2-space gutter before figures
-	}
-	if streamCells < brailleLoaderMinCells {
-		// no room for both — drop the stream, show figures alone.
-		if readout != "" {
-			return r.styles.Dim.Render(readout)
-		}
-		streamCells = brailleLoaderMinCells
-	}
-
-	tail := ""
-	if readout != "" {
-		tail = "  " + r.styles.Dim.Render(readout)
-	}
-	if !r.showLoader {
-		// motion suppressed — static marker + figures, numbers still live.
-		return r.styles.RoleBee.Render("⬢") + tail
-	}
-	return r.pulseStyle(nf).Render(renderTokenStream(r.loaderStats, nf, streamCells)) + tail
-}
-
-// RenderTokenStrip returns the persistent token strip for the active turn,
-// gutter-applied, ready to append below the streaming text. Empty unless the
-// strip style is pinned (other pinned styles animate only pre-token) — the
-// caller then renders nothing extra.
-func (r *StreamRenderer) RenderTokenStrip(frame int) string {
-	if !r.isStripLoader() {
-		return ""
-	}
-	inner := r.tokenStripInner(max(frame, -frame))
-	if r.compact {
-		return inner
-	}
-	return outerGutter + inner
-}
-
-// painterFor resolves the active loader style to a braille painter. The
-// default style returns the phase-appropriate painter for the current
-// frame; named styles return their pinned painter.
-func (r *StreamRenderer) painterFor(nf int) func(frame, cells int) string {
-	if i := int(r.loaderStyle) - 1; i >= 0 && i < len(brailleNamedPainters) {
-		return brailleNamedPainters[i].fn
-	}
-	return braillePhaseFor(nf)
-}
-
-// compactPainters lists the three /compact swarm animations. One is
-// chosen at random on frame 0 of each compacting run and sticks until
-// the run finishes.
-var compactPainters = []func(frame, cells int) string{
-	renderBrailleCompactConverge,
-	renderBrailleCompactVortex,
-	renderBrailleCompactFunnel,
-}
-
-// RenderCompacting draws the /compact-specific loader. Three braille
-// swarm variants reuse the same particle/sine techniques as the
-// "generating" loaders so memory-being-squeezed reads as live bees, not
-// a static bar. The variant is rolled on frame 0 per run.
+// RenderCompacting draws the /compact loader for the pinned style.
 func (r *StreamRenderer) RenderCompacting(frame int) string {
 	nf := max(frame, -frame)
-	if nf == 0 {
-		r.compactingVariant = rand.Intn(len(compactPainters))
-	}
-	art := compactPainters[r.compactingVariant](nf, r.loaderCells())
-	body := r.styles.RoleBee.Render("⬢") + " " + r.pulseStyle(nf).Render(art)
+	art := renderBraillePulse(nf, r.loaderCells())
+	body := r.styles.RoleBee.Render("⬢") + " " + r.styles.RoleBee.Render(art)
 	if r.compact {
 		return body
 	}

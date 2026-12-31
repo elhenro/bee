@@ -21,7 +21,7 @@ func loadCursor(sessionID string) int64 {
 	if err != nil {
 		return 0
 	}
-	b, err := os.ReadFile(p)
+	b, err := os.ReadFile(p) //nolint:gosec // path derived from bee session id under user home
 	if err != nil {
 		return 0
 	}

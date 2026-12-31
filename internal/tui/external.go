@@ -138,8 +138,8 @@ func (m Model) onExternalDone(msg externalDoneMsg) (tea.Model, tea.Cmd) {
 type termExec struct{ run func() error }
 
 func (t termExec) Run() error {
-	io.WriteString(os.Stdout, modifyOtherKeysDisable)
-	defer io.WriteString(os.Stdout, modifyOtherKeysEnable)
+	_, _ = io.WriteString(os.Stdout, modifyOtherKeysDisable)
+	defer func() { _, _ = io.WriteString(os.Stdout, modifyOtherKeysEnable) }()
 	return t.run()
 }
 

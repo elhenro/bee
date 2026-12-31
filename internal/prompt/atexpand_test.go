@@ -112,3 +112,16 @@ func must(t *testing.T, err error) {
 		t.Fatal(err)
 	}
 }
+
+func TestExpandAtPaths_symlinkEscapeBlocked(t *testing.T) {
+	dir := t.TempDir()
+	outside := filepath.Join(t.TempDir(), "secret.txt")
+	must(t, os.WriteFile(outside, []byte("topsecret"), 0o644))
+	if err := os.Symlink(outside, filepath.Join(dir, "link.txt")); err != nil {
+		t.Skip("symlink unsupported")
+	}
+	out := ExpandAtPaths("see @link.txt", dir)
+	if strings.Contains(out, "topsecret") {
+		t.Fatalf("symlink escape leaked: %q", out)
+	}
+}

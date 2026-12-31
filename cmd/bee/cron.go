@@ -158,7 +158,7 @@ func newCronRunner() cron.Runner {
 		if runtime.GOOS == "windows" {
 			shell, flag = "cmd", "/C"
 		}
-		cmd := exec.CommandContext(ctx, shell, flag, j.Command)
+		cmd := exec.CommandContext(ctx, shell, flag, j.Command) //nolint:gosec // cron job command comes from the user's own config
 		cmd.Dir, cmd.Stdout, cmd.Stderr = wd, os.Stdout, os.Stderr
 		// cancel must reach what the shell started: a `bee zzz` job outliving
 		// the daemon would keep the worktree lock

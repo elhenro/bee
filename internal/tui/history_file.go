@@ -34,11 +34,11 @@ func historyPath() string {
 
 // readHistoryLines returns every line of the history file, nil when unreadable.
 func readHistoryLines(p string) []string {
-	f, err := os.Open(p)
+	f, err := os.Open(p) //nolint:gosec // reads the configured history path
 	if err != nil {
 		return nil
 	}
-	defer f.Close()
+	defer func() { _ = f.Close() }()
 	var lines []string
 	sc := bufio.NewScanner(f)
 	sc.Buffer(make([]byte, 1<<16), 1<<20)
@@ -113,14 +113,14 @@ func AppendHistory(text string) {
 	}
 	historyMu.Lock()
 	defer historyMu.Unlock()
-	if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+	if err := os.MkdirAll(filepath.Dir(p), 0o700); err != nil {
 		return
 	}
 	if historyCountPath != p {
 		historyCount, historyCountPath = countHistoryLines(p), p
 		_ = os.Chmod(p, 0o600) // files from older versions were world-readable
 	}
-	f, err := os.OpenFile(p, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o600)
+	f, err := os.OpenFile(p, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o600) //nolint:gosec // writes the configured history path
 	if err != nil {
 		return
 	}
@@ -134,11 +134,11 @@ func AppendHistory(text string) {
 
 // countHistoryLines counts newline-terminated lines without building them.
 func countHistoryLines(p string) int {
-	f, err := os.Open(p)
+	f, err := os.Open(p) //nolint:gosec // reads the configured history path
 	if err != nil {
 		return 0
 	}
-	defer f.Close()
+	defer func() { _ = f.Close() }()
 	n, buf := 0, make([]byte, 1<<16)
 	for {
 		c, err := f.Read(buf)

@@ -129,7 +129,7 @@ build_from_source() {
         git clone --depth=1 "https://github.com/${REPO}.git" "$tmpdir/src" >/dev/null
         src="$tmpdir/src"
     fi
-    (cd "$src" && go build -o "$dest" ./cmd/bee) || err "go build failed"
+    (cd "$src" && go build -tags browser -o "$dest" ./cmd/bee) || err "go build failed"
 }
 
 install_binary() {

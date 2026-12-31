@@ -86,7 +86,6 @@ func (p *Pool) Run(ctx context.Context) <-chan Result {
 
 	for i, w := range workers {
 		wg.Go(func() {
-
 			// honor cancellation before running: avoids starting late workers
 			// after the caller has already given up.
 			release, err := p.Throttle.acquire(ctx, sem, &p.running)

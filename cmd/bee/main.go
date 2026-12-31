@@ -162,7 +162,7 @@ func back(args []string) {
 	id := resolveSession("back", args)
 	if p, err := session.Path(id); err != nil {
 		exitf(1, "bee back: %v", err)
-	} else if _, err := os.Stat(p); err != nil {
+	} else if _, err := os.Stat(p); err != nil { //nolint:gosec // path derived from a session id inside the sessions dir
 		exitf(1, "bee back: session %s not found", id)
 	}
 	runTUIWithSession(id, "")

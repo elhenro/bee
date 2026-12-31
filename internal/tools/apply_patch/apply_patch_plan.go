@@ -42,7 +42,7 @@ func (o *overlay) get(path string) (*fileState, error) {
 	case info.IsDir():
 		return nil, fmt.Errorf("%s is a directory", path)
 	default:
-		if st.data, err = os.ReadFile(path); err != nil {
+		if st.data, err = os.ReadFile(path); err != nil { //nolint:gosec // apply_patch targets user-selected files
 			return nil, err
 		}
 		st.exists, st.orig, st.mode = true, true, info.Mode().Perm()
@@ -203,7 +203,7 @@ func (o *overlay) commit() (path string, done, total int, err error) {
 		case !st.exists && st.orig:
 			err = os.Remove(p)
 		case st.exists:
-			if err = os.MkdirAll(filepath.Dir(p), 0o755); err == nil {
+			if err = os.MkdirAll(filepath.Dir(p), 0o750); err == nil {
 				err = os.WriteFile(p, st.data, st.mode)
 			}
 		}

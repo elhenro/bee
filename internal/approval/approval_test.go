@@ -53,7 +53,7 @@ func TestCache_AllowOnceDoesNotCache(t *testing.T) {
 	c := NewCache(rec, nil, nil)
 
 	for range 3 {
-		c.Request(context.Background(), "rm -rf x", "rm-recursive", "")
+		_, _ = c.Request(context.Background(), "rm -rf x", "rm-recursive", "")
 	}
 	if rec.calls != 3 {
 		t.Fatalf("inner called %d times; AllowOnce should not cache", rec.calls)
@@ -71,9 +71,9 @@ func TestCache_AllowAlwaysCallsPersist(t *testing.T) {
 		return nil
 	})
 
-	c.Request(context.Background(), "rm -rf x", "rm-recursive", "")
+	_, _ = c.Request(context.Background(), "rm -rf x", "rm-recursive", "")
 	// persist runs async; wait for it to flush before reading.
-	c.Flush()
+	_ = c.Flush()
 	mu.Lock()
 	got := persisted
 	mu.Unlock()
@@ -81,7 +81,7 @@ func TestCache_AllowAlwaysCallsPersist(t *testing.T) {
 		t.Fatalf("persistFunc got %q; want rm-recursive", got)
 	}
 	// Second call should be served from persistent cache.
-	c.Request(context.Background(), "rm -rf x", "rm-recursive", "")
+	_, _ = c.Request(context.Background(), "rm -rf x", "rm-recursive", "")
 	if rec.calls != 1 {
 		t.Fatalf("inner called %d times; second hit should be from persistent cache", rec.calls)
 	}
@@ -131,7 +131,7 @@ func TestCache_PersistSerialized(t *testing.T) {
 		return nil
 	})
 	for _, k := range []string{"a", "b", "c", "d"} {
-		c.Request(context.Background(), "x", k, "")
+		_, _ = c.Request(context.Background(), "x", k, "")
 	}
 	if err := c.Flush(); err != nil {
 		t.Fatalf("Flush = %v", err)

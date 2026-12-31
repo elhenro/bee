@@ -72,7 +72,7 @@ func runTUIWithSession(resumeID, seedPrompt string) {
 	tuiApprover := tui.NewApprover()
 	tuiAsker := tui.NewAsker()
 	app := approval.NewCache(herdr.WrapApprover(tuiApprover), cfg.Sandbox.CommandAllowlist, PersistAllowlistEntry)
-	defer app.Flush()
+	defer func() { _ = app.Flush() }()
 	// background commands: finished jobs wake the TUI (idle) or ride into the
 	// running turn. closed on exit so no process outlives bee.
 	jm := jobs.New()
@@ -108,7 +108,7 @@ func runTUIWithSession(resumeID, seedPrompt string) {
 	if err != nil {
 		exitf(1, "bee: session: %v", err)
 	}
-	defer roll.Close()
+	defer func() { _ = roll.Close() }()
 
 	var prior []types.Message
 	if resumeID != "" {

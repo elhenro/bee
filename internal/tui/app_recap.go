@@ -65,7 +65,6 @@ func recapWorthwhile(msgs []types.Message, dur time.Duration) bool {
 	}
 	var textLen int
 	for _, m := range slices.Backward(msgs) {
-
 		if m.Role == types.RoleUser {
 			break
 		}

@@ -67,6 +67,7 @@ type stubTool struct {
 func (s *stubTool) Spec() llm.ToolSpec {
 	return llm.ToolSpec{Name: s.name, Description: s.desc}
 }
+
 func (s *stubTool) Run(ctx context.Context, in map[string]any) (tools.Result, error) {
 	return s.fn(ctx, in)
 }

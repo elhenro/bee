@@ -138,13 +138,6 @@ const costFlashDuration = 8
 
 func costTickCmd() tea.Cmd { return tickAfter(costTickInterval, costTickMsg{}) }
 
-// introTickMsg advances the non-blocking startup intro animation. Self-rearms
-// while introActive; the animation lives above the input bar so typing is
-// available from frame zero.
-type introTickMsg struct{}
-
-func introTickCmd() tea.Cmd { return tickAfter(introFrameDelay, introTickMsg{}) }
-
 // turnDoneMsg is published when the engine finishes a Run. gen is the
 // m.turnGen epoch captured at submit; onTurnDone ignores a msg whose gen no
 // longer matches, so a late result from a cancelled/superseded turn can't

@@ -1,6 +1,7 @@
 package tui
 
 import (
+	"fmt"
 	"strings"
 
 	"github.com/charmbracelet/bubbles/textinput"
@@ -230,7 +231,7 @@ func (m AskModel) View() string {
 
 func pad(n int) string {
 	if n < 10 {
-		return string(rune('0'+n)) + ". "
+		return fmt.Sprintf("%d. ", n)
 	}
 	return "#. "
 }

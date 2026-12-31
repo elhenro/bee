@@ -27,7 +27,7 @@ func writeOwner(dir string) {
 // ownerAlive reports whether the process that made the checkout still runs.
 // ok=false means no readable marker.
 func ownerAlive(dir string) (alive, ok bool) {
-	b, err := os.ReadFile(dir + ownerExt)
+	b, err := os.ReadFile(dir + ownerExt) //nolint:gosec // owner marker path from an agent worktree under bee home
 	if err != nil {
 		return false, false
 	}

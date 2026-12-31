@@ -100,7 +100,7 @@ func (t *Tool) Run(ctx context.Context, input map[string]any) (tools.Result, err
 	if t.wrap != nil {
 		argv = t.wrap(argv)
 	}
-	cmd := exec.CommandContext(runCtx, argv[0], argv[1:]...)
+	cmd := exec.CommandContext(runCtx, argv[0], argv[1:]...) //nolint:gosec // executes a user-registered command by design
 	buf := tools.NewCapBuffer(maxOutputBytes, 0)
 	cmd.Stdout = buf
 	cmd.Stderr = buf

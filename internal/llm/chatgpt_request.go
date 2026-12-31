@@ -29,7 +29,7 @@ func (p *ChatGPTProvider) do(ctx context.Context, req Request, isRetry bool) (*h
 		return nil, err
 	}
 	if resp.StatusCode == 401 && !isRetry && p.cfg.TokenEndpoint != "" {
-		resp.Body.Close()
+		_ = resp.Body.Close()
 		if refreshed, rerr := p.refresh(ctx, sentBearer); rerr == nil && refreshed {
 			return p.do(ctx, req, true)
 		}

@@ -58,7 +58,7 @@ func TestApplyVisionFallback_NoFallbackDropsImage(t *testing.T) {
 // [vision] provider inherits base_url from the named provider entry.
 func TestApplyVisionFallback_InheritsProviderEndpoint(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
-		json.NewEncoder(w).Encode(map[string]any{
+		_ = json.NewEncoder(w).Encode(map[string]any{
 			"choices": []map[string]any{{"message": map[string]string{"content": "a chart"}}},
 		})
 	}))
@@ -83,7 +83,7 @@ func TestApplyVisionFallback_DescribesAndCaches(t *testing.T) {
 	var calls atomic.Int32
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		calls.Add(1)
-		json.NewEncoder(w).Encode(map[string]any{
+		_ = json.NewEncoder(w).Encode(map[string]any{
 			"choices": []map[string]any{{"message": map[string]string{"content": "a bee logo"}}},
 		})
 	}))

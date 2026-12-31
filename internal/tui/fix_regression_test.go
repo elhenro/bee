@@ -2,6 +2,7 @@ package tui
 
 import (
 	"bytes"
+	"errors"
 	"strings"
 	"testing"
 
@@ -91,7 +92,7 @@ func TestSide_EngineChangesRejectedWhileStreaming(t *testing.T) {
 	eng := &loop.Engine{Cfg: config.Defaults()}
 	m := &Model{eng: eng, state: StateStreaming}
 	s := &tuiSide{m: m}
-	if err := s.SwitchProviderModel("openrouter", "x"); err != errEngineBusy {
+	if err := s.SwitchProviderModel("openrouter", "x"); !errors.Is(err, errEngineBusy) {
 		t.Fatalf("SwitchProviderModel = %v, want busy", err)
 	}
 	if err := s.ForkSession(""); err == nil {

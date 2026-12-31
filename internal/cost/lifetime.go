@@ -53,7 +53,7 @@ func ResetLifetimeForTest() {
 
 // readLifetime loads the persisted totals; a missing or corrupt file is zero.
 func readLifetime(path string) (f lifetimeFile) {
-	if b, err := os.ReadFile(path); err == nil {
+	if b, err := os.ReadFile(path); err == nil { //nolint:gosec // path under bee home
 		_ = json.Unmarshal(b, &f)
 	}
 	return f
@@ -142,7 +142,7 @@ func flushLifetime() {
 // adding their delta, so nobody's counts get silently dropped by a
 // last-writer-wins overwrite.
 func mergeLifetime(path string, p lifetimeFile) (lifetimeFile, bool) {
-	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+	if err := os.MkdirAll(filepath.Dir(path), 0o750); err != nil {
 		return lifetimeFile{}, false
 	}
 	defer flock.Lock(path)()

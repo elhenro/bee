@@ -61,7 +61,7 @@ func (p *Prefs) boolPref(key string) *bool {
 func LoadPrefs() Prefs {
 	p := DefaultPrefs()
 	path := config.ConfigPath()
-	data, err := os.ReadFile(path)
+	data, err := os.ReadFile(path) //nolint:gosec // reads the configured path
 	if err != nil || len(data) == 0 {
 		return p
 	}

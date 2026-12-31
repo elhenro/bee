@@ -76,7 +76,7 @@ func awaitJobs(ctx context.Context, eng *loop.Engine, res loop.RunResult, jsonOu
 		}
 		fmt.Fprintln(os.Stderr, "bee: background job finished, continuing…")
 		if !jsonOut {
-			fmt.Fprintln(os.Stdout)
+			_, _ = fmt.Fprintln(os.Stdout)
 		}
 		eng.InitialMessages = loop.StripDanglingToolUse(res.Messages)
 		runCtx, cancel := turnContext(ctx, eng.Cfg.Watchdog)

@@ -80,7 +80,7 @@ func clipCommands() ([]clipCmd, string) {
 func runClipCmd(name string, args ...string) ([]byte, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), clipTimeout)
 	defer cancel()
-	return exec.CommandContext(ctx, name, args...).Output()
+	return exec.CommandContext(ctx, name, args...).Output() //nolint:gosec // clipboard helper command
 }
 
 func decodeOsaPNG(out []byte) ([]byte, error) {

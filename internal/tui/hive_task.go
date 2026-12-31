@@ -55,7 +55,6 @@ func isContinuation(s string) bool {
 // is capped so a long transcript tail can't dominate the worker prompt.
 func resolveTaskFromHistory(history []types.Message) (anchor, progress string) {
 	for _, msg := range slices.Backward(history) {
-
 		if msg.Ephemeral {
 			continue
 		}

@@ -127,7 +127,7 @@ func anthropicUsage(u *wire.AnthropicUsage) *Usage {
 
 // streamLoop parses the Messages SSE stream.
 func (p *ClaudeProvider) streamLoop(ctx context.Context, resp *http.Response, out chan<- Event) {
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	defer close(out)
 
 	s := &claudeStream{calls: map[int]*claudeCall{}, thinkSigs: map[int]string{}}

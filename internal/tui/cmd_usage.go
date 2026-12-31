@@ -64,7 +64,7 @@ func (u *cmdUsage) bump(name string) {
 }
 
 func saveCmdUsage(path string, counts map[string]int) {
-	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+	if err := os.MkdirAll(filepath.Dir(path), 0o750); err != nil {
 		return
 	}
 	b, err := json.Marshal(counts)

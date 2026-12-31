@@ -25,8 +25,8 @@ func (m Model) onOpenRewind(_ openRewindMsg) (tea.Model, tea.Cmd) {
 func (m Model) onRewindSelect(msg RewindSelectMsg) (tea.Model, tea.Cmd) {
 	var notes []string
 	if msg.Mode == RewindCode || msg.Mode == RewindBoth {
-		switch {
-		case m.checkpoints == nil:
+		switch m.checkpoints {
+		case nil:
 			notes = append(notes, "code disabled")
 		default:
 			if res, err := m.checkpoints.Restore(msg.MsgID); err != nil {

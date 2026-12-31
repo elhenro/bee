@@ -19,8 +19,10 @@ func TestCutBytes_NeverSplitsARune(t *testing.T) {
 }
 
 func TestTruncation_StaysValidUTF8(t *testing.T) {
-	n := &types.MessageNode{Msg: types.Message{ID: "abcdefghijkl", Role: types.RoleUser,
-		Content: []types.ContentBlock{{Type: types.BlockText, Text: "x" + strings.Repeat("ä", 30)}}}}
+	n := &types.MessageNode{Msg: types.Message{
+		ID: "abcdefghijkl", Role: types.RoleUser,
+		Content: []types.ContentBlock{{Type: types.BlockText, Text: "x" + strings.Repeat("ä", 30)}},
+	}}
 	if l := nodeLabel(n); !utf8.ValidString(l) {
 		t.Errorf("nodeLabel = %q", l)
 	}

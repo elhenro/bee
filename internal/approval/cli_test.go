@@ -64,7 +64,7 @@ func TestCLI_TruncatesLongCommand(t *testing.T) {
 	cmd := strings.Repeat("x", 500)
 	var out bytes.Buffer
 	c := NewCLI(strings.NewReader("d\n"), &out)
-	c.Request(context.Background(), cmd, "k", "d")
+	_, _ = c.Request(context.Background(), cmd, "k", "d")
 	if strings.Contains(out.String(), strings.Repeat("x", 500)) {
 		t.Fatal("expected command to be truncated")
 	}

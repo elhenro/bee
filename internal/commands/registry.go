@@ -86,9 +86,6 @@ type Side interface {
 	// caller (slash command) to fall back to rendered text — useful for
 	// headless contexts where no pane exists.
 	OpenLogin() error
-	// OpenTutorial asks the TUI to replay the interactive first-run
-	// walkthrough. Returns an error in headless contexts.
-	OpenTutorial() error
 	// SetRole switches the active agent role (worker|scout|queen). Unknown
 	// values are rejected.
 	SetRole(role string) error

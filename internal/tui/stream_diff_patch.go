@@ -50,8 +50,8 @@ func (p *patchParser) line(l string) {
 	switch {
 	case strings.HasPrefix(l, "diff "):
 		path := ""
-		if i := strings.LastIndex(l, " b/"); i >= 0 {
-			path = l[i+3:]
+		if _, after, ok := strings.CutLast(l, " b/"); ok {
+			path = after
 		}
 		p.files = append(p.files, patchFile{path: path})
 	case strings.HasPrefix(l, "--- "):

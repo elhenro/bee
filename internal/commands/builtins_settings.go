@@ -107,7 +107,7 @@ func applyOuterPad(args []string, s Side) (string, error) {
 	}
 	n, err := strconv.Atoi(strings.TrimSpace(args[1]))
 	if err != nil {
-		return "outer_pad_lr: want a number 0-8, got " + quote(args[1]), nil
+		return "outer_pad_lr: want a number 0-8, got " + quote(args[1]), nil //nolint:nilerr // parse error surfaced as command output
 	}
 	n = min(max(n, 0), 8)
 	if err := s.SetOuterPadLR(n); err != nil {

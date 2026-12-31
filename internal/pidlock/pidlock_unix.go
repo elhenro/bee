@@ -13,12 +13,14 @@ type lockImpl struct{ f *os.File }
 // Acquire takes the lock at path without blocking. A live holder yields a
 // *HeldError. info is stored after the holder's pid for diagnostics.
 func Acquire(path, info string) (*Lock, error) {
-	f, err := os.OpenFile(path, os.O_CREATE|os.O_RDWR, 0o644)
+	//nolint:gosec // path is the lock-file location chosen by the caller
+	f, err := os.OpenFile(path, os.O_CREATE|os.O_RDWR, 0o600)
 	if err != nil {
 		return nil, err
 	}
 	if err := syscall.Flock(int(f.Fd()), syscall.LOCK_EX|syscall.LOCK_NB); err != nil {
 		held := errors.Is(err, syscall.EWOULDBLOCK)
+		//nolint:gosec // path is the lock-file location chosen by the caller
 		body, _ := os.ReadFile(path)
 		_ = f.Close()
 		if held {

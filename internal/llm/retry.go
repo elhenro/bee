@@ -29,6 +29,8 @@ const (
 
 // retryRand drives the backoff jitter. seeded once per process. jitter does
 // not need cryptographic randomness, only crowd-spreading.
+//
+//nolint:gosec // backoff jitter only, not a security-sensitive random value
 var retryRand = rand.New(rand.NewSource(time.Now().UnixNano()))
 var retryRandMu sync.Mutex
 
@@ -141,7 +143,7 @@ func checkStatus(resp *http.Response, name string) error {
 	if resp.StatusCode < 400 {
 		return nil
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	raw, _ := io.ReadAll(io.LimitReader(resp.Body, 4096))
 	return fmt.Errorf("provider %s status %d: %s", name, resp.StatusCode, raw)
 }

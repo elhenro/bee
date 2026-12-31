@@ -75,8 +75,10 @@ type Status struct {
 	HandinSHA string `json:"handin_sha,omitempty"`
 }
 
-const currentSchema = 2
-const previewMax = 240
+const (
+	currentSchema = 2
+	previewMax    = 240
+)
 
 // Dir is <beeHome>/sessions/bg, where session sidecars, logs and pidfiles live.
 func Dir() (string, error) { return beehome.Join("sessions", "bg") }
@@ -138,7 +140,7 @@ func writeRaw(s Status) error {
 	if err != nil {
 		return err
 	}
-	if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+	if err := os.MkdirAll(filepath.Dir(p), 0o750); err != nil {
 		return err
 	}
 	b, err := json.MarshalIndent(&s, "", "  ")
@@ -229,7 +231,7 @@ func Read(sessionID string) (Status, error) {
 	if err != nil {
 		return Status{}, err
 	}
-	b, err := os.ReadFile(p)
+	b, err := os.ReadFile(p) //nolint:gosec // p derived from bee session id under user home
 	if err != nil {
 		return Status{}, err
 	}

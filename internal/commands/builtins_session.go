@@ -50,7 +50,7 @@ func registerSession(r *Registry) {
 					return "checkpoint saved: " + sha, nil
 				}
 				if err := s.OpenRewind(); err != nil {
-					return rewindHint, nil
+					return rewindHint, nil //nolint:nilerr // headless fallback hint when rewind cannot open
 				}
 				return "", nil
 			}),

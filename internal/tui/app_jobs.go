@@ -40,7 +40,7 @@ func (m Model) onJobsWake(_ jobsWakeMsg) (tea.Model, tea.Cmd) {
 // an error or esc the result waits and rides along with the next turn.
 func (m Model) startJobTurn() (Model, tea.Cmd) {
 	if m.eng == nil || m.eng.Jobs == nil || m.eng.Jobs.Pending() == 0 ||
-		m.state != StateIdle || m.compacting || m.tutorial.active || m.role == "queen" {
+		m.state != StateIdle || m.compacting || m.role == "queen" {
 		return m, nil
 	}
 	text, display, ok := m.eng.JobNotice()

@@ -153,13 +153,6 @@ func (m Model) Update(msg tea.Msg) (resultModel tea.Model, resultCmd tea.Cmd) {
 	if _, ok := msg.(loaderTickMsg); ok && (m.approval.Active || m.askModel.Active) {
 		m.lastActivityAt = time.Now()
 	}
-	// tutorial claims keys while active; ticks/window-size fall through.
-	if m.tutorial.active {
-		if km, ok := msg.(tea.KeyMsg); ok {
-			return m.onTutorialKey(km)
-		}
-	}
-
 	if nm, cmd, claimed := m.claimByPane(msg); claimed {
 		return nm, cmd
 	}
@@ -172,8 +165,8 @@ func (m Model) Update(msg tea.Msg) (resultModel tea.Model, resultCmd tea.Cmd) {
 func touchesInput(msg tea.Msg) bool {
 	switch msg.(type) {
 	case streamDeltaMsg, thinkDeltaMsg, progressMsg, toolTailMsg, liveMsgMsg,
-		warningFadeMsg, loaderTickMsg, glowTickMsg, costTickMsg, introTickMsg,
-		tutorialTickMsg, agentTickMsg, agentRowsMsg, atIndexMsg:
+		warningFadeMsg, loaderTickMsg, glowTickMsg, costTickMsg,
+		agentTickMsg, agentRowsMsg, atIndexMsg:
 		return false
 	}
 	return true

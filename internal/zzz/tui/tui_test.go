@@ -12,7 +12,7 @@ import (
 
 func TestBeeFrameCycle(t *testing.T) {
 	// every frame must yield 3 non-empty rows. ensures the slice was wired up.
-	for i := 0; i < len(beeFrames)*2; i++ {
+	for i := range len(beeFrames) * 2 {
 		top, mid, bot := BeeFrame(i)
 		if top == "" || mid == "" || bot == "" {
 			t.Fatalf("frame %d returned empty rows: %q %q %q", i, top, mid, bot)
@@ -47,8 +47,7 @@ func TestModelDispatchsSlashCommands(t *testing.T) {
 	m = upd.(*Model)
 
 	m.input.SetValue("/stop")
-	if _, _ = m.Update(tea.KeyMsg{Type: tea.KeyEnter}); true {
-	}
+	_, _ = m.Update(tea.KeyMsg{Type: tea.KeyEnter})
 	select {
 	case s := <-m.Steer():
 		if s.Kind != zzz.SteerStop {
@@ -59,8 +58,7 @@ func TestModelDispatchsSlashCommands(t *testing.T) {
 	}
 
 	m.input.SetValue("ship it")
-	if _, _ = m.Update(tea.KeyMsg{Type: tea.KeyEnter}); true {
-	}
+	_, _ = m.Update(tea.KeyMsg{Type: tea.KeyEnter})
 	select {
 	case s := <-m.Steer():
 		if s.Kind != zzz.SteerNote || s.Text != "ship it" {

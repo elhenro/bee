@@ -76,12 +76,12 @@ func (t *Tool) Run(ctx context.Context, in map[string]any) (tools.Result, error)
 	}
 	// validate the pattern up front
 	if _, err := filepath.Match(pat, "x"); err != nil {
-		return tools.Result{Content: "bad pattern: " + err.Error(), IsError: true}, nil
+		return tools.Result{Content: "bad pattern: " + err.Error(), IsError: true}, nil //nolint:nilerr // tool errors are returned in Result, not as Go errors
 	}
 	reqPath, _ := in["path"].(string)
 	root, err := tools.ResolveSearchRoot(t.root, reqPath)
 	if err != nil {
-		return tools.Result{Content: err.Error(), IsError: true}, nil
+		return tools.Result{Content: err.Error(), IsError: true}, nil //nolint:nilerr // tool errors are returned in Result, not as Go errors
 	}
 
 	var out []string
@@ -103,7 +103,7 @@ func (t *Tool) Run(ctx context.Context, in map[string]any) (tools.Result, error)
 		return nil
 	})
 	if err != nil {
-		return tools.Result{Content: err.Error(), IsError: true}, nil
+		return tools.Result{Content: err.Error(), IsError: true}, nil //nolint:nilerr // tool errors are returned in Result, not as Go errors
 	}
 	return tools.LinesResult(out), nil
 }

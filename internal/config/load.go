@@ -78,7 +78,7 @@ func useProviderModel(c *Config) {
 // mergeFile decodes the TOML at path (if it exists) into c. A missing file
 // is not an error — defaults stand. Decoding errors are surfaced.
 func mergeFile(c *Config, path string) error {
-	data, err := os.ReadFile(path)
+	data, err := os.ReadFile(path) //nolint:gosec // config path from BEE_CONFIG or bee home
 	if err != nil {
 		if os.IsNotExist(err) {
 			return nil

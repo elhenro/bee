@@ -53,7 +53,7 @@ func TestPostWithRetryHonorsRetryAfter(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	resp.Body.Close()
+	_ = resp.Body.Close()
 	if hits.Load() != 2 {
 		t.Fatalf("hits = %d, want 2", hits.Load())
 	}
@@ -73,6 +73,7 @@ func TestPostWithRetryRetryAfterRespectsCtx(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 150*time.Millisecond)
 	defer cancel()
 	start := time.Now()
+	//nolint:bodyclose // request is expected to fail with a ctx error
 	if _, err := postJSON(ctx, srv.Client(), "x", srv.URL, []byte(`{}`), func(*http.Request) {}); err == nil {
 		t.Fatal("want ctx error")
 	}

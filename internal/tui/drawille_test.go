@@ -83,45 +83,19 @@ func TestBrailleSparkline_Empty(t *testing.T) {
 	}
 }
 
-func TestBrailleLoaderPainters_AllRenderFixedWidth(t *testing.T) {
-	// every named painter must render exactly the requested cell count,
-	// across many frames and several widths.
+func TestBraillePulse_FixedWidthAndAnimates(t *testing.T) {
 	for _, cells := range []int{8, 20, 40, 120} {
-		for _, p := range brailleNamedPainters {
-			for frame := range 80 {
-				got := p.fn(frame, cells)
-				runes := []rune(got)
-				if len(runes) != cells {
-					t.Errorf("painter %q frame %d cells=%d: width %d runes, want %d (%q)", p.name, frame, cells, len(runes), cells, got)
-					break
-				}
+		for frame := range 80 {
+			got := renderBraillePulse(frame, cells)
+			if r := []rune(got); len(r) != cells {
+				t.Fatalf("frame %d cells=%d: width %d runes, want %d", frame, cells, len(r), cells)
 			}
 		}
 	}
-}
-
-func TestBrailleLoaderPainters_TinyClampsToMin(t *testing.T) {
-	// request fewer than min cells — every painter should silently clamp
-	// up to brailleLoaderMinCells.
-	for _, p := range brailleNamedPainters {
-		got := p.fn(0, 1)
-		if r := []rune(got); len(r) != brailleLoaderMinCells {
-			t.Errorf("painter %q cells=1: got %d runes, want clamp to %d", p.name, len(r), brailleLoaderMinCells)
-		}
+	if r := []rune(renderBraillePulse(0, 1)); len(r) != brailleLoaderMinCells {
+		t.Fatalf("cells=1 should clamp to %d, got %d", brailleLoaderMinCells, len(r))
 	}
-}
-
-func TestBraillePhases_CoverAllFrameBoundaries(t *testing.T) {
-	for _, frame := range []int{0, 79, 80, 239, 240, 479, 480, 959, 960, 9999} {
-		p := braillePhaseFor(frame)
-		if p == nil {
-			t.Errorf("braillePhaseFor(%d) returned nil", frame)
-			continue
-		}
-		// painter must produce a stable-width result for any frame.
-		got := p(frame, 16)
-		if r := []rune(got); len(r) != 16 {
-			t.Errorf("phase painter at frame %d: got %d runes, want 16", frame, len(r))
-		}
+	if renderBraillePulse(0, 20) == renderBraillePulse(6, 20) {
+		t.Fatal("bee should flap between frames 0 and 6")
 	}
 }

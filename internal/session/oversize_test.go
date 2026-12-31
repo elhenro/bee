@@ -13,7 +13,8 @@ func toolExchange(payload types.ContentBlock) []types.Message {
 		{ID: "1", Role: types.RoleUser, Content: []types.ContentBlock{{Type: types.BlockText, Text: "hi"}}},
 		{ID: "2", Role: types.RoleAssistant, ParentID: "1", Content: []types.ContentBlock{{Type: types.BlockToolUse, Use: &types.ToolUse{ID: "u1", Name: "read"}}}},
 		{ID: "3", Role: types.RoleTool, ParentID: "2", Content: []types.ContentBlock{
-			{Type: types.BlockToolResult, Result: &types.ToolResult{UseID: "u1", Content: "ok"}}, payload}},
+			{Type: types.BlockToolResult, Result: &types.ToolResult{UseID: "u1", Content: "ok"}}, payload,
+		}},
 		{ID: "4", Role: types.RoleAssistant, ParentID: "3", Content: []types.ContentBlock{{Type: types.BlockText, Text: "done"}}},
 	}
 }
@@ -56,7 +57,7 @@ func TestAppendOversizedTextErrors(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer r.Close()
+	defer func() { _ = r.Close() }()
 	m := types.Message{ID: "1", Role: types.RoleUser, Content: []types.ContentBlock{{Type: types.BlockText, Text: strings.Repeat("x", maxLineBytes)}}}
 	if err := r.Append(context.Background(), m); err == nil {
 		t.Fatal("want an error for a message over the line limit")

@@ -81,31 +81,34 @@ func (s *stamps) at(k string) time.Time {
 	return s.m[k]
 }
 
-// a slow read emitted first runs while the model writes its sibling, so it adds
-// nothing after the stream ends.
+// a read emitted first starts while the model is still writing its siblings.
+// Deterministic: the provider blocks after emitting the first call until the
+// tool signals it started, proving dispatch overlaps the stream without
+// relying on wall-clock margins (which flake under -race).
 func TestEarlyDispatchOverlapsReadWithStream(t *testing.T) {
+	started := make(chan struct{})
+	var overlap bool
 	reg := tools.NewRegistry()
 	_ = reg.Register(&stubTool{name: "read", desc: "x", fn: func(_ context.Context, in map[string]any) (tools.Result, error) {
 		if in["path"] == "slow" {
-			time.Sleep(100 * time.Millisecond)
+			close(started)
 		}
 		return tools.Result{Content: fmt.Sprint(in["path"])}, nil
 	}})
-	p := &timedProvider{turn: []timedEvent{
-		{0, toolUse("a", "read", map[string]any{"path": "slow"})},
-		{120 * time.Millisecond, toolUse("b", "read", map[string]any{"path": "fast"})},
-		{0, llm.Event{Type: llm.EventDone, StopReason: "tool_use"}},
-	}}
+	p := &gateProvider{
+		first: toolUse("a", "read", map[string]any{"path": "slow"}),
+		gate:  started,
+		onGate: func(ok bool) {
+			overlap = ok
+		},
+	}
 	eng, _ := newEngine(p, reg)
-	start := time.Now()
 	res, err := eng.Run(context.Background(), "go")
 	if err != nil {
 		t.Fatalf("Run: %v", err)
 	}
-	// stream ends at ~120ms; the slow read must already be done, so the whole
-	// Run is ~120ms, not 120 + 100.
-	if d := time.Since(start); d > 190*time.Millisecond {
-		t.Errorf("Run took %v: the slow read did not overlap the stream", d)
+	if !overlap {
+		t.Fatal("the slow read did not start before the stream ended")
 	}
 	// results keep call order and ids.
 	var got []string
@@ -119,6 +122,47 @@ func TestEarlyDispatchOverlapsReadWithStream(t *testing.T) {
 	if fmt.Sprint(got) != "[a=slow b=fast]" {
 		t.Errorf("tool results = %v, want [a=slow b=fast]", got)
 	}
+}
+
+// gateProvider emits first, then waits for gate (or a timeout) before emitting
+// a second read and Done. It records whether the gate opened in time.
+type gateProvider struct {
+	mu     sync.Mutex
+	calls  int
+	first  llm.Event
+	gate   <-chan struct{}
+	onGate func(bool)
+}
+
+func (p *gateProvider) Name() string { return "gate" }
+
+func (p *gateProvider) Stream(ctx context.Context, _ llm.Request) (<-chan llm.Event, error) {
+	p.mu.Lock()
+	p.calls++
+	first := p.calls == 1
+	p.mu.Unlock()
+	ch := make(chan llm.Event, 8)
+	go func() {
+		defer close(ch)
+		if !first {
+			ch <- llm.Event{Type: llm.EventTextDelta, Delta: "fin"}
+			ch <- llm.Event{Type: llm.EventDone, StopReason: "stop"}
+			return
+		}
+		ch <- p.first
+		ok := false
+		select {
+		case <-p.gate:
+			ok = true
+		case <-time.After(time.Second):
+		case <-ctx.Done():
+			return
+		}
+		p.onGate(ok)
+		ch <- toolUse("b", "read", map[string]any{"path": "fast"})
+		ch <- llm.Event{Type: llm.EventDone, StopReason: "tool_use"}
+	}()
+	return ch, nil
 }
 
 // early dispatch must not reorder effects: a mutator waits for the stream to end,

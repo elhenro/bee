@@ -28,7 +28,7 @@ func TestStatusLine_ConfigOrderRendersInOrder(t *testing.T) {
 	if iCwd < 0 || iModel < 0 || iContext < 0 {
 		t.Fatalf("missing item(s) in %q", out)
 	}
-	if !(iCwd < iModel && iModel < iContext) {
+	if iCwd >= iModel || iModel >= iContext {
 		t.Fatalf("order not preserved: cwd=%d model=%d context=%d in %q", iCwd, iModel, iContext, out)
 	}
 }
@@ -47,7 +47,7 @@ func TestStatusLine_MixedAlignmentKeepsOrder(t *testing.T) {
 	if iModel < 0 || iTimer < 0 || iCwd < 0 {
 		t.Fatalf("missing item(s) in %q", out)
 	}
-	if !(iModel < iTimer && iTimer < iCwd) {
+	if iModel >= iTimer || iTimer >= iCwd {
 		t.Fatalf("mixed order not preserved: model=%d timer=%d cwd=%d in %q", iModel, iTimer, iCwd, out)
 	}
 }
@@ -155,7 +155,7 @@ func TestStatusLine_SessionTitleRenders(t *testing.T) {
 	if err != nil {
 		t.Fatalf("open rollout: %v", err)
 	}
-	defer roll.Close()
+	defer func() { _ = roll.Close() }()
 	eng := &loop.Engine{Sessions: roll}
 	m := NewModel(eng, "/tmp/work", "gpt-4o-mini", "workspace-write", caveman.Default)
 	m.width = 120

@@ -126,10 +126,10 @@ func runFan(args []string) {
 				tag, r.Name, r.Ended.Sub(r.Started).Round(time.Millisecond))
 		}
 
-		fmt.Fprint(os.Stdout, hivepkg.Summary(finalResults))
+		_, _ = fmt.Fprint(os.Stdout, hivepkg.Summary(finalResults))
 		if merged := hivepkg.MergeText(finalResults); merged != "" {
-			fmt.Fprintln(os.Stdout)
-			fmt.Fprint(os.Stdout, merged)
+			_, _ = fmt.Fprintln(os.Stdout)
+			_, _ = fmt.Fprint(os.Stdout, merged)
 		}
 
 		code := 0

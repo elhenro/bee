@@ -129,7 +129,7 @@ func (t *Tool) Run(ctx context.Context, input map[string]any) (tools.Result, err
 			checkPath = resolved
 		}
 		if err := safety.CheckReadable(checkPath); err != nil {
-			return tools.Result{Content: err.Error(), IsError: true}, nil
+			return tools.Result{Content: err.Error(), IsError: true}, nil //nolint:nilerr // tool errors are returned in Result, not as Go errors
 		}
 	}
 
@@ -141,7 +141,7 @@ func (t *Tool) Run(ctx context.Context, input map[string]any) (tools.Result, err
 	if info.IsDir() {
 		out, err := listDir(path, t.dirEntryCap())
 		if err != nil {
-			return tools.Result{Content: err.Error(), IsError: true}, nil
+			return tools.Result{Content: err.Error(), IsError: true}, nil //nolint:nilerr // tool errors are returned in Result, not as Go errors
 		}
 		return tools.Result{Content: out}, nil
 	}
@@ -162,7 +162,7 @@ func (t *Tool) Run(ctx context.Context, input map[string]any) (tools.Result, err
 		path, info.ModTime().UnixNano(), info.Size(), offset, limit, tail, hashline)
 	out, err := readFile(path, offset, limit, tail, hashline)
 	if err != nil {
-		return tools.Result{Content: err.Error(), IsError: true}, nil
+		return tools.Result{Content: err.Error(), IsError: true}, nil //nolint:nilerr // tool errors are returned in Result, not as Go errors
 	}
 	// soft hint: never withhold content. on a repeat read of an unchanged
 	// slice, append a one-line note so the model knows it already saw this
@@ -192,11 +192,11 @@ func (t *Tool) seenBefore(key string) bool {
 }
 
 func readFile(path string, offset, limit, tail int, hashline bool) (string, error) {
-	f, err := os.Open(path)
+	f, err := os.Open(path) //nolint:gosec // reads a user-selected path within workspace policy
 	if err != nil {
 		return "", fmt.Errorf("open %s: %w", path, err)
 	}
-	defer f.Close()
+	defer func() { _ = f.Close() }()
 
 	// sniff for binary
 	head := make([]byte, binarySniffSize)

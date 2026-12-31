@@ -105,7 +105,7 @@ func runBgLoop(ctx context.Context, eng *loop.Engine, sessID, firstMsg string) e
 		if err != nil {
 			if ctx.Err() != nil {
 				writeStopped(s)
-				return nil
+				return nil //nolint:nilerr // context cancellation is a clean stop, not a failure
 			}
 			putStatus(s, bgreg.StateFailed, err.Error())
 			return err
@@ -156,7 +156,7 @@ func runBgLoop(ctx context.Context, eng *loop.Engine, sessID, firstMsg string) e
 		}
 		if ctx.Err() != nil {
 			writeStopped(s)
-			return nil
+			return nil //nolint:nilerr // context cancellation is a clean stop, not a failure
 		}
 		msg = next
 	}

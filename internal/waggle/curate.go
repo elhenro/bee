@@ -7,9 +7,8 @@ import (
 	"syscall"
 	"time"
 
-	yaml "github.com/goccy/go-yaml"
-
 	"github.com/elhenro/bee/internal/beehome"
+	fmparse "github.com/elhenro/bee/internal/frontmatter"
 	"github.com/elhenro/bee/internal/skills"
 )
 
@@ -95,7 +94,7 @@ func survivingNames(s *Store) (map[string]bool, error) {
 
 // readFrontmatter parses a waggle file's YAML header into fm.
 func readFrontmatter(path string, fm any) error {
-	raw, err := os.ReadFile(path)
+	raw, err := os.ReadFile(path) //nolint:gosec // waggle store file resolved by the caller
 	if err != nil {
 		return err
 	}
@@ -103,7 +102,7 @@ func readFrontmatter(path string, fm any) error {
 	if err != nil {
 		return err
 	}
-	return yaml.Unmarshal(head, fm)
+	return fmparse.Unmarshal(head, fm)
 }
 
 // isDisabled reports whether a waggle file's frontmatter has disabled: true.
@@ -141,11 +140,8 @@ func disableFile(path string) error {
 		return os.ErrExist // already disabled — don't recount
 	}
 	fm.Disabled = true
-	md, err := marshal(fm, "Crystallized read-only route. Disabled by curation (repeated replay divergence).")
-	if err != nil {
-		return err
-	}
-	return os.WriteFile(path, []byte(md), 0o644)
+	md := marshal(fm, "Crystallized read-only route. Disabled by curation (repeated replay divergence).")
+	return os.WriteFile(path, []byte(md), 0o600)
 }
 
 // Promote copies any route present in >= 2 distinct project stores into the user
@@ -206,10 +202,7 @@ func promoteFile(srcPath string, user *Store, name string) error {
 	}
 	fm.Scope = string(ScopeUser)
 	fm.Disabled = false // a promoted copy always starts enabled
-	md, err := marshal(fm, "Crystallized read-only route. Auto-generated waggle (promoted).")
-	if err != nil {
-		return err
-	}
+	md := marshal(fm, "Crystallized read-only route. Auto-generated waggle (promoted).")
 	return user.Write(name, md)
 }
 

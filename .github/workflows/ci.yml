@@ -10,25 +10,34 @@ permissions:
 
 jobs:
   build-test:
-    name: build + test (${{ matrix.os }}, go ${{ matrix.go }})
+    name: build + test (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
-        go: ["1.26.x"]
+        include:
+          - os: ubuntu-latest
+            race: "-race"
+          - os: macos-latest
+            race: "-race"
+          - os: windows-latest
+            race: ""
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      # Pinned by full commit SHA; update intentionally.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
         with:
-          go-version: ${{ matrix.go }}
+          go-version-file: go.mod
           cache: true
-      - name: go build
-        run: go build ./...
+      - name: Tidy check
+        run: go mod tidy -diff
       - name: go vet
         run: go vet ./...
+      - name: go build
+        run: go build -mod=readonly ./...
       - name: go test
-        run: go test ./...
+        run: go test ${{ matrix.race }} -mod=readonly -count=1 -shuffle=on ./...
       - name: smoke-agent-view
         if: runner.os != 'Windows'
         run: |
@@ -39,12 +48,14 @@ jobs:
     name: golangci-lint
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      # Pinned by full commit SHA; update intentionally.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
         with:
-          go-version: "1.26.x"
+          go-version-file: go.mod
           cache: true
-      - uses: golangci/golangci-lint-action@v8
+      - uses: golangci/golangci-lint-action@9fae48acfc02a90574d7c304a1758ef9895495fa # v7.0.1
         with:
-          version: v2.12.2
-          args: --timeout=5m
+          version: v2.15.0
+      - name: Vulnerability check
+        run: go tool govulncheck ./...

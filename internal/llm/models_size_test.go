@@ -16,13 +16,13 @@ func TestListModels_OmlxSizeFromStatus(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/models":
-			fmt.Fprint(w, `{"data":[
+			_, _ = fmt.Fprint(w, `{"data":[
 				{"id":"cold","max_model_len":4096},
 				{"id":"loaded","max_model_len":4096},
 				{"id":"unknown","max_model_len":4096}
 			]}`)
 		case "/models/status":
-			fmt.Fprint(w, `{"models":[
+			_, _ = fmt.Fprint(w, `{"models":[
 				{"id":"cold","estimated_size":16106127360,"actual_size":0},
 				{"id":"loaded","estimated_size":16106127360,"actual_size":17179869184}
 			]}`)
@@ -50,9 +50,9 @@ func TestListModels_OllamaSizeFromTags(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/v1/models":
-			fmt.Fprint(w, `{"data":[{"id":"llama3:8b"},{"id":"qwen3:4b"}]}`)
+			_, _ = fmt.Fprint(w, `{"data":[{"id":"llama3:8b"},{"id":"qwen3:4b"}]}`)
 		case "/api/tags":
-			fmt.Fprint(w, `{"models":[{"name":"llama3:8b","size":4920000000}]}`)
+			_, _ = fmt.Fprint(w, `{"models":[{"name":"llama3:8b","size":4920000000}]}`)
 		default:
 			http.NotFound(w, r)
 		}
@@ -78,7 +78,7 @@ func TestListModels_HostedSkipsSizeProbe(t *testing.T) {
 		if r.URL.Path != "/models" {
 			t.Errorf("unexpected probe %s", r.URL.Path)
 		}
-		fmt.Fprint(w, `{"data":[{"id":"gpt-x","context_length":8192}]}`)
+		_, _ = fmt.Fprint(w, `{"data":[{"id":"gpt-x","context_length":8192}]}`)
 	}))
 	defer srv.Close()
 

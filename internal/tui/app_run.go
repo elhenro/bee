@@ -35,23 +35,7 @@ func RunSeededAsker(ctx context.Context, eng *loop.Engine, reg *commands.Registr
 	}
 	m.keys = km
 	m.approval = NewApprovalModel(*m.styles, km)
-	// intro: cfg.ShowBanner gates the non-blocking startup animation;
-	// BEE_BANNER picks the variant, BEE_NO_INTRO=1 disables it.
-	if eng != nil && eng.Cfg.ShowBanner && os.Getenv("BEE_NO_INTRO") != "1" {
-		m.introStyle, m.introActive = ParseIntroStyle(os.Getenv("BEE_BANNER")), true
-	}
 	m = m.seedFromEngine(eng).WithSeedPrompt(seed)
-	// first-run walkthrough: show the welcome gate on a fresh interactive start
-	// (not a skill dispatch, not a resume). Deferred past the intro when it
-	// plays (activated from onIntroTick); BEE_NO_TUTORIAL suppresses it.
-	if eng != nil && !eng.Cfg.TutorialDone && seed == "" &&
-		len(eng.InitialMessages) == 0 && os.Getenv("BEE_NO_TUTORIAL") == "" {
-		if m.introActive {
-			m.tutorialPending = true
-		} else {
-			m.tutorial = tutorialState{active: true, phase: tutPhaseGate}
-		}
-	}
 	m.ctx = ctx
 	// Always inline: View() owns only the live region (status + partial +
 	// input), finalized messages get pushed up via tea.Println, terminal

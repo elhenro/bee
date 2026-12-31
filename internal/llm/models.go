@@ -95,7 +95,7 @@ func getJSON(ctx context.Context, url string, headers map[string]string, v any) 
 	if err != nil {
 		return fmt.Errorf("get %s: %w", url, err)
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	if resp.StatusCode >= 400 {
 		raw, _ := io.ReadAll(io.LimitReader(resp.Body, 2048))
 		return fmt.Errorf("status %d: %s", resp.StatusCode, raw)

@@ -19,10 +19,12 @@ import (
 // also appears as raw content text, where it needs parsing not stripping —
 // rewritten into canonical `<NAME>{json}</NAME>` so the standard extractor
 // handles dispatch.
-var dsmlInvokeOpenRe = regexp.MustCompile(`(?is)<\x{FF5C}+\s*DSML\s*\x{FF5C}+\s*invoke\s+name\s*=\s*["']([a-z_][a-z0-9_\-]*)["']\s*>`)
-var dsmlInvokeCloseRe = regexp.MustCompile(`(?is)</\s*\x{FF5C}+\s*DSML\s*\x{FF5C}+\s*invoke\s*>`)
-var dsmlToolCallsWrapperRe = regexp.MustCompile(`(?is)</?\s*\x{FF5C}+\s*DSML\s*\x{FF5C}+\s*tool_calls\s*>`)
-var dsmlParamRe = regexp.MustCompile(`(?is)<\x{FF5C}+\s*DSML\s*\x{FF5C}+\s*parameter\s+name\s*=\s*["']([a-z_][a-z0-9_\-]*)["'](?:\s+string\s*=\s*["'](true|false)["'])?\s*>\s*(.*?)\s*</\s*\x{FF5C}+\s*DSML\s*\x{FF5C}+\s*parameter\s*>`)
+var (
+	dsmlInvokeOpenRe       = regexp.MustCompile(`(?is)<\x{FF5C}+\s*DSML\s*\x{FF5C}+\s*invoke\s+name\s*=\s*["']([a-z_][a-z0-9_\-]*)["']\s*>`)
+	dsmlInvokeCloseRe      = regexp.MustCompile(`(?is)</\s*\x{FF5C}+\s*DSML\s*\x{FF5C}+\s*invoke\s*>`)
+	dsmlToolCallsWrapperRe = regexp.MustCompile(`(?is)</?\s*\x{FF5C}+\s*DSML\s*\x{FF5C}+\s*tool_calls\s*>`)
+	dsmlParamRe            = regexp.MustCompile(`(?is)<\x{FF5C}+\s*DSML\s*\x{FF5C}+\s*parameter\s+name\s*=\s*["']([a-z_][a-z0-9_\-]*)["'](?:\s+string\s*=\s*["'](true|false)["'])?\s*>\s*(.*?)\s*</\s*\x{FF5C}+\s*DSML\s*\x{FF5C}+\s*parameter\s*>`)
+)
 
 // normalizeDSMLEnvelopes turns DSML invoke blocks into the canonical
 // `<NAME>{json}</NAME>` shape and drops the surrounding

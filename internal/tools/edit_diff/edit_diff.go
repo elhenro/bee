@@ -106,9 +106,9 @@ func (t *Tool) Run(ctx context.Context, in map[string]any) (tools.Result, error)
 		return tools.Result{Content: msg, IsError: true}, nil
 	}
 
-	data, err := os.ReadFile(path)
+	data, err := os.ReadFile(path) //nolint:gosec // write target validated by CheckWriteTarget
 	if err != nil {
-		return tools.Result{Content: err.Error(), IsError: true}, nil
+		return tools.Result{Content: err.Error(), IsError: true}, nil //nolint:nilerr // tool errors are returned in Result, not as Go errors
 	}
 	src := string(data)
 	hits := allIndex(src, old)
@@ -145,7 +145,7 @@ func (t *Tool) Run(ctx context.Context, in map[string]any) (tools.Result, error)
 		mode = info.Mode().Perm()
 	}
 	if err := os.WriteFile(path, []byte(out), mode); err != nil {
-		return tools.Result{Content: err.Error(), IsError: true}, nil
+		return tools.Result{Content: err.Error(), IsError: true}, nil //nolint:nilerr // tool errors are returned in Result, not as Go errors
 	}
 
 	return tools.Result{Content: echo(path, out, spans, len(targets), count)}, nil

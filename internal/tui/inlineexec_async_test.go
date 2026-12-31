@@ -18,6 +18,7 @@ import (
 type blockingShell struct{ release chan struct{} }
 
 func (b *blockingShell) Spec() llm.ToolSpec { return llm.ToolSpec{Name: "bash", Description: "fake"} }
+
 func (b *blockingShell) Run(context.Context, map[string]any) (tools.Result, error) {
 	<-b.release
 	return tools.Result{Content: "done"}, nil

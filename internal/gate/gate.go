@@ -52,7 +52,7 @@ func (r Result) Summary() string {
 // Commands returns the gate for repoRoot: its .bee/verify when it names at
 // least one command, otherwise fallback. Empty means no gate.
 func Commands(repoRoot string, fallback []string) []string {
-	f, err := os.Open(filepath.Join(repoRoot, File))
+	f, err := os.Open(filepath.Join(repoRoot, File)) //nolint:gosec // fixed repo-local .bee/verify path
 	if err != nil {
 		return fallback // no repo gate is the common case
 	}
@@ -159,7 +159,7 @@ func shellCommand(ctx context.Context, dir, command string, scope sandbox.Scope)
 	if wrap := sandbox.WrapFunc(sandbox.Policy{Scope: scope, Cwd: dir}); wrap != nil {
 		argv = wrap(argv)
 	}
-	cmd := exec.CommandContext(ctx, argv[0], argv[1:]...)
+	cmd := exec.CommandContext(ctx, argv[0], argv[1:]...) //nolint:gosec // argv comes from repo-local gate file, intentionally executed under sandbox scope
 	setGroupKill(cmd)
 	return cmd
 }

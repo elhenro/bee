@@ -144,7 +144,7 @@ func runEngineWithRetry(ctx context.Context, eng Runner, prompt string, retries 
 	}
 	var lastErr error
 	delay := time.Second
-	for attempt := 0; attempt < retries; attempt++ {
+	for range retries {
 		if ctx.Err() != nil {
 			return loop.RunResult{}, ctx.Err()
 		}

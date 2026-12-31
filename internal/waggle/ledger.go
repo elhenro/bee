@@ -46,7 +46,7 @@ func (l *Ledger) Append(e LedgerEntry) error {
 	}
 	l.mu.Lock()
 	defer l.mu.Unlock()
-	if err := os.MkdirAll(filepath.Dir(l.path), 0o755); err != nil {
+	if err := os.MkdirAll(filepath.Dir(l.path), 0o750); err != nil {
 		return err
 	}
 	defer flock.Lock(l.path)()
@@ -78,7 +78,7 @@ func CompactLedger(path string, keep map[string]bool) error {
 	// held across read and rename so a concurrent Append can't land in between
 	// and be dropped by the rewrite
 	defer flock.Lock(path)()
-	f, err := os.Open(path)
+	f, err := os.Open(path) //nolint:gosec // ledger path under bee home or workspace
 	if os.IsNotExist(err) {
 		return nil
 	}
@@ -92,7 +92,7 @@ func CompactLedger(path string, keep map[string]bool) error {
 			buf.WriteByte('\n')
 		}
 	})
-	f.Close()
+	_ = f.Close()
 	if err != nil {
 		return err
 	}
@@ -112,14 +112,14 @@ type Stat struct {
 // ReadLedger aggregates a JSONL ledger by waggle name. A missing file is not an
 // error (returns an empty map); malformed lines are skipped.
 func ReadLedger(path string) (map[string]Stat, error) {
-	f, err := os.Open(path)
+	f, err := os.Open(path) //nolint:gosec // ledger path under bee home or workspace
 	if os.IsNotExist(err) {
 		return map[string]Stat{}, nil
 	}
 	if err != nil {
 		return nil, err
 	}
-	defer f.Close()
+	defer func() { _ = f.Close() }()
 	out := map[string]Stat{}
 	err = scanLedger(f, func(e LedgerEntry, _ []byte) {
 		s := out[e.Name]

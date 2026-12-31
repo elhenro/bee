@@ -1,28 +1,50 @@
-# golangci-lint config for bee (v2 schema).
-# kept conservative — passing lint must not require touching existing code.
-# enable only linters that report zero issues today; expand deliberately.
-
 version: "2"
 
 run:
   timeout: 5m
   tests: true
-  # pin to 1.25 — golangci-lint v2.5.0 ships with go1.25 toolchain and
-  # rejects a 1.26 go.mod target. enabled linters (govet, ineffassign)
-  # do not need 1.26 syntax features.
-  go: "1.25"
+
+formatters:
+  enable:
+    - gofumpt
+    - goimports
 
 linters:
-  default: none
+  default: standard
   enable:
-    - govet
-    - ineffassign
-
+    - bodyclose
+    - copyloopvar
+    - depguard
+    - errorlint
+    - gosec
+    - intrange
+    - misspell
+    - modernize
+    - nilerr
+    - nilnesserr
+    - nolintlint
+    - unconvert
+    - whitespace
+  settings:
+    depguard:
+      rules:
+        frontmatter-leaf:
+          files:
+            - "**/internal/frontmatter/**"
+          deny:
+            - pkg: net/http
+              desc: internal/frontmatter is a pure parser
+            - pkg: os/exec
+              desc: internal/frontmatter is a pure parser
+            - pkg: github.com/elhenro/bee/internal/
+              desc: internal/frontmatter must stay a leaf package
+    nolintlint:
+      allow-unused: false
+      require-explanation: true
+      require-specific: true
   exclusions:
-    paths:
-      - docs
-      - vendor
-
-issues:
-  max-issues-per-linter: 0
-  max-same-issues: 0
+    generated: strict
+    rules:
+      - path: _test\.go$
+        linters:
+          - gosec

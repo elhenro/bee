@@ -158,7 +158,7 @@ func launch(repoRoot string, st bgreg.Status, msg string) (int, string, error) {
 	if err != nil {
 		return 0, "", err
 	}
-	logF, err := os.OpenFile(logPath, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o644)
+	logF, err := os.OpenFile(logPath, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o600) //nolint:gosec // log path under bee home sessions dir
 	if err != nil {
 		return 0, "", fmt.Errorf("open log: %w", err)
 	}
@@ -176,7 +176,7 @@ func launch(repoRoot string, st bgreg.Status, msg string) (int, string, error) {
 	}
 	args = append(args, "--", msg)
 
-	cmd := exec.Command(self, args...)
+	cmd := exec.Command(self, args...) //nolint:gosec // re-execs the running bee binary for a spawned agent
 	cmd.Dir = st.WorktreePath
 	cmd.Stdout = logF
 	cmd.Stderr = logF
@@ -200,7 +200,7 @@ func logFilePath(id string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+	if err := os.MkdirAll(filepath.Dir(p), 0o750); err != nil {
 		return "", err
 	}
 	return p, nil

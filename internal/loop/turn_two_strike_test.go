@@ -98,7 +98,7 @@ func TestEngineRun_TwoStrikeHardBailAtFive(t *testing.T) {
 func TestEngineRun_TwoStrikeBrokenBySuccess(t *testing.T) {
 	calls := 0
 	reg := tools.NewRegistry()
-	reg.Register(&stubTool{
+	_ = reg.Register(&stubTool{
 		name: "read",
 		desc: "read",
 		fn: func(_ context.Context, _ map[string]any) (tools.Result, error) {

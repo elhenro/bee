@@ -70,7 +70,7 @@ func pristine(repoRoot, sha string) (string, func(), error) {
 	if out, err := cmd.CombinedOutput(); err != nil {
 		_ = os.RemoveAll(dir)
 		_ = os.Remove(dir + ownerExt)
-		return "", nil, fmt.Errorf("verify checkout: %v: %s", err, strings.TrimSpace(string(out)))
+		return "", nil, fmt.Errorf("verify checkout: %w: %s", err, strings.TrimSpace(string(out)))
 	}
 	cleanup := func() {
 		_, _ = gitOut(repoRoot, "worktree", "remove", "--force", dir)

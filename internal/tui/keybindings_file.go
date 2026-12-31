@@ -18,7 +18,7 @@ func LoadKeyMap(home string) KeyMap {
 		return km
 	}
 	p := filepath.Join(home, "keybindings.json")
-	b, err := os.ReadFile(p)
+	b, err := os.ReadFile(p) //nolint:gosec // reads the configured path
 	if err != nil {
 		return km
 	}
@@ -33,7 +33,7 @@ func LoadKeyMap(home string) KeyMap {
 		if !f.IsValid() || !f.CanSet() {
 			continue
 		}
-		b, ok := f.Addr().Interface().(*key.Binding)
+		b, ok := reflect.TypeAssert[*key.Binding](f.Addr())
 		if !ok {
 			continue
 		}

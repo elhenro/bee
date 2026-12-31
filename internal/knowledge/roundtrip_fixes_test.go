@@ -51,7 +51,7 @@ func TestExpiresDateOnlyKeepsRecordAllDay(t *testing.T) {
 func TestWriteRecordRoundTripsYAMLLookalikes(t *testing.T) {
 	for _, desc := range []string{"- leading dash item", "? question", "-", "null", "~", "yes", "123"} {
 		dir := t.TempDir()
-		p, err := WriteRecord(dir, Record{Entry: Entry{Name: "r", Description: desc, Tags: []string{"x"}, Priority: 5}, Body: "b"})
+		p, err := WriteRecord(dir, Record{Name: "r", Description: desc, Tags: []string{"x"}, Priority: 5, Body: "b"})
 		if err != nil {
 			t.Fatalf("%q: %v", desc, err)
 		}

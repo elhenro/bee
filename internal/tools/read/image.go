@@ -41,11 +41,11 @@ func readImage(path string, info os.FileInfo) (res tools.Result, ok bool) {
 	if !info.Mode().IsRegular() {
 		return fail("%s is not a regular file", path)
 	}
-	f, err := os.Open(path)
+	f, err := os.Open(path) //nolint:gosec // reads a user-selected path within workspace policy
 	if err != nil {
 		return fail("open %s: %v", path, err)
 	}
-	defer f.Close()
+	defer func() { _ = f.Close() }()
 	// the stat can be stale (file swapped or grown since), so re-check the open
 	// descriptor and bound the read itself rather than trusting a size
 	if fi, err := f.Stat(); err != nil || !fi.Mode().IsRegular() {

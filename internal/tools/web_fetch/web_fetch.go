@@ -170,7 +170,7 @@ func FetchURLContext(ctx context.Context, rawURL string, policy *DomainPolicy, c
 	if err != nil {
 		return nil, fmt.Errorf("failed to fetch URL: %w", err)
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 
 	// Cap body read at MaxContentLen*2 to prevent OOM
 	body, err := io.ReadAll(io.LimitReader(resp.Body, int64(MaxContentLen)*2))

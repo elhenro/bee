@@ -16,7 +16,7 @@ func TestStartLoopback_CallbackRoundTrip(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer srv.Close()
+	defer func() { _ = srv.Close() }()
 
 	if !strings.HasPrefix(srv.URL, "http://localhost:") {
 		t.Errorf("unexpected loopback URL: %s", srv.URL)
@@ -30,7 +30,7 @@ func TestStartLoopback_CallbackRoundTrip(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	resp.Body.Close()
+	_ = resp.Body.Close()
 
 	select {
 	case r := <-srv.Result:
@@ -52,13 +52,13 @@ func TestStartLoopback_ErrorParam(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer srv.Close()
+	defer func() { _ = srv.Close() }()
 
 	resp, err := http.Get(srv.URL + "?error=access_denied&error_description=user+said+no")
 	if err != nil {
 		t.Fatal(err)
 	}
-	resp.Body.Close()
+	_ = resp.Body.Close()
 
 	select {
 	case r := <-srv.Result:
@@ -84,8 +84,9 @@ func TestStartLoopback_CtxCancelShutsDown(t *testing.T) {
 	time.Sleep(200 * time.Millisecond)
 	// next request should fail
 	client := http.Client{Timeout: 500 * time.Millisecond}
-	_, err = client.Get(srv.URL)
-	if err == nil {
+	resp, gerr := client.Get(srv.URL)
+	if gerr == nil {
+		_ = resp.Body.Close()
 		t.Error("expected server to be down after ctx cancel")
 	}
 }
@@ -145,14 +146,14 @@ func TestStartLoopbackState_IgnoresStrayRequests(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer srv.Close()
+	defer func() { _ = srv.Close() }()
 
 	for _, q := range []string{"", "?error=boom", "?code=evil&state=bad"} {
 		resp, err := http.Get(srv.URL + q)
 		if err != nil {
 			t.Fatal(err)
 		}
-		resp.Body.Close()
+		_ = resp.Body.Close()
 		if resp.StatusCode != http.StatusBadRequest {
 			t.Errorf("%q: status %d, want 400", q, resp.StatusCode)
 		}
@@ -167,7 +168,7 @@ func TestStartLoopbackState_IgnoresStrayRequests(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	resp.Body.Close()
+	_ = resp.Body.Close()
 	select {
 	case r := <-srv.Result:
 		if r.Code != "abc" {

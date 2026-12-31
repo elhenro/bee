@@ -89,9 +89,9 @@ type fileIndex struct {
 // stops after indexMax files. Blocking: run it off the UI goroutine.
 func indexFiles(root string) *fileIndex {
 	idx := &fileIndex{}
-	filepath.WalkDir(root, func(p string, d os.DirEntry, err error) error {
+	_ = filepath.WalkDir(root, func(p string, d os.DirEntry, err error) error {
 		if err != nil {
-			return nil
+			return nil //nolint:nilerr // unreadable entries are skipped by design
 		}
 		if d.IsDir() {
 			n := d.Name()

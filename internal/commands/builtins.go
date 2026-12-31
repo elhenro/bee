@@ -42,28 +42,34 @@ func withSide(f runFunc) runFunc {
 
 // sideAct builds a command that calls act on the Side and prints nothing.
 func sideAct(name, desc string, duringRun bool, act func(Side) error) Command {
-	return Command{Name: name, Description: desc, AllowDuringRun: duringRun,
+	return Command{
+		Name: name, Description: desc, AllowDuringRun: duringRun,
 		Run: withSide(func(_ context.Context, _ []string, s Side) (string, error) {
 			return "", act(s)
-		})}
+		}),
+	}
 }
 
 // openPane builds a command that opens a pane; hint is the headless fallback.
 func openPane(name, desc string, duringRun bool, open func(Side) error, hint string) Command {
-	return Command{Name: name, Description: desc, AllowDuringRun: duringRun,
+	return Command{
+		Name: name, Description: desc, AllowDuringRun: duringRun,
 		Run: withSide(func(_ context.Context, _ []string, s Side) (string, error) {
 			if open(s) != nil {
-				return hint, nil
+				return hint, nil //nolint:nilerr // headless fallback hint when the pane cannot open
 			}
 			return "", nil
-		})}
+		}),
+	}
 }
 
 // textCmd builds a command that always prints out: the generic-dispatch
 // fallback for commands the TUI handles itself.
 func textCmd(name, desc string, duringRun bool, out string) Command {
-	return Command{Name: name, Description: desc, AllowDuringRun: duringRun,
-		Run: func(context.Context, []string, Side) (string, error) { return out, nil }}
+	return Command{
+		Name: name, Description: desc, AllowDuringRun: duringRun,
+		Run: func(context.Context, []string, Side) (string, error) { return out, nil },
+	}
 }
 
 // wantsHelp reports whether args ask for the usage text: none, or a help flag.

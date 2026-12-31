@@ -224,7 +224,7 @@ func TestRenderExampleEnvelope_MultiRequiredOrdered(t *testing.T) {
 	idxPath := strings.Index(err.Error(), `"path"`)
 	idxOld := strings.Index(err.Error(), `"old"`)
 	idxNew := strings.Index(err.Error(), `"new"`)
-	if !(idxPath < idxOld && idxOld < idxNew) {
+	if idxPath >= idxOld || idxOld >= idxNew {
 		t.Errorf("expected required-key order path < old < new in example, got %q", err.Error())
 	}
 }

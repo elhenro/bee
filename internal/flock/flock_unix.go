@@ -12,7 +12,7 @@ import (
 // Best-effort: on any failure it returns a no-op and the caller proceeds
 // unlocked. The kernel drops the lock if the holder crashes.
 func Lock(path string) func() {
-	f, err := os.OpenFile(path+".lock", os.O_CREATE|os.O_RDWR, 0o600)
+	f, err := os.OpenFile(path+".lock", os.O_CREATE|os.O_RDWR, 0o600) //nolint:gosec // lock path chosen by caller
 	if err != nil {
 		return func() {}
 	}

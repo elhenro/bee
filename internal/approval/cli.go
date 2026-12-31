@@ -45,7 +45,7 @@ func (c *CLI) Request(ctx context.Context, cmd, key, desc string) (Decision, err
 	c.mu.Lock()
 	defer c.mu.Unlock()
 
-	fmt.Fprintf(c.out, "\n[approval] %s (%s)\n  command: %s\n  [a]llow once / [s]ession / [f]orever / [d]eny: ", desc, key, showCmd(cmd))
+	_, _ = fmt.Fprintf(c.out, "\n[approval] %s (%s)\n  command: %s\n  [a]llow once / [s]ession / [f]orever / [d]eny: ", desc, key, showCmd(cmd))
 
 	if c.pending == nil {
 		done := make(chan cliResult, 1)

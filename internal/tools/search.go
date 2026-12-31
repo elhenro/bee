@@ -45,7 +45,7 @@ func ResolveSearchRoot(confined, path string) (string, error) {
 func WalkFiles(ctx context.Context, root string, fn func(path string) error) error {
 	err := filepath.WalkDir(root, func(p string, d os.DirEntry, err error) error {
 		if err != nil {
-			return nil
+			return nil //nolint:nilerr // unreadable entries are skipped by design
 		}
 		if ctx.Err() != nil {
 			return ctx.Err()

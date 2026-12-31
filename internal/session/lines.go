@@ -3,6 +3,7 @@ package session
 import (
 	"bufio"
 	"bytes"
+	"errors"
 	"io"
 )
 
@@ -35,7 +36,7 @@ func (s *lineScanner) Scan() bool {
 					s.line = append(s.line, chunk...)
 				}
 			}
-			if err == bufio.ErrBufferFull {
+			if errors.Is(err, bufio.ErrBufferFull) {
 				continue
 			}
 			if err != nil {

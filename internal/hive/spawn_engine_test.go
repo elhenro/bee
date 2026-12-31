@@ -17,7 +17,7 @@ func TestSpawnWorker_InheritsWaggleWhenEnabled(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer roll.Close()
+	defer func() { _ = roll.Close() }()
 	if w.Waggle == nil {
 		t.Error("worker should inherit the waggle miner when enabled")
 	}
@@ -33,7 +33,7 @@ func TestSpawnWorker_NoWaggleWhenDisabled(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer roll.Close()
+	defer func() { _ = roll.Close() }()
 	if w.Waggle != nil {
 		t.Error("worker must not get waggle when disabled")
 	}

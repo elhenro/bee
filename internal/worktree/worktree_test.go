@@ -38,7 +38,7 @@ func TestCreate_ProducesIsolatedTree(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Create: %v", err)
 	}
-	defer wt.Cleanup()
+	defer func() { _ = wt.Cleanup() }()
 
 	if wt.Path == "" || wt.Path == repo {
 		t.Fatalf("worktree path empty or equal to repo: %q", wt.Path)
@@ -89,7 +89,7 @@ func TestMergeBack_AppliesChangesToSource(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Create: %v", err)
 	}
-	defer wt.Cleanup()
+	defer func() { _ = wt.Cleanup() }()
 
 	// new file + edit to an existing file inside the worktree.
 	if err := os.WriteFile(filepath.Join(wt.Path, "new.txt"), []byte("hello"), 0o644); err != nil {
@@ -122,7 +122,7 @@ func TestMergeBack_NoChangesIsNoop(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Create: %v", err)
 	}
-	defer wt.Cleanup()
+	defer func() { _ = wt.Cleanup() }()
 	if err := wt.MergeBack(); err != nil {
 		t.Fatalf("MergeBack on clean worktree = %v, want nil", err)
 	}

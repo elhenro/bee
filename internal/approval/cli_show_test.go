@@ -25,7 +25,7 @@ func TestShowCmd_EscapesControlAndKeepsTail(t *testing.T) {
 // next prompt must go to that prompt, not vanish into the stale reader.
 func TestCLI_CanceledPromptDoesNotEatNextAnswer(t *testing.T) {
 	pr, pw := io.Pipe()
-	defer pw.Close()
+	defer func() { _ = pw.Close() }()
 	c := NewCLI(pr, &bytes.Buffer{})
 
 	ctx, cancel := context.WithCancel(context.Background())
@@ -35,7 +35,7 @@ func TestCLI_CanceledPromptDoesNotEatNextAnswer(t *testing.T) {
 	}
 	go func() {
 		time.Sleep(50 * time.Millisecond)
-		pw.Write([]byte("a\n"))
+		_, _ = pw.Write([]byte("a\n"))
 	}()
 	done := make(chan Decision, 1)
 	go func() {

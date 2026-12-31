@@ -49,7 +49,8 @@ func Open(id string) (*Rollout, error) {
 		return nil, err
 	}
 	pruneEmpty(dir, p)
-	f, err := os.OpenFile(p, os.O_RDWR|os.O_CREATE|os.O_APPEND, 0o644)
+	//nolint:gosec // path is resolved by session.Path from the validated id
+	f, err := os.OpenFile(p, os.O_RDWR|os.O_CREATE|os.O_APPEND, 0o600)
 	if err != nil {
 		return nil, err
 	}

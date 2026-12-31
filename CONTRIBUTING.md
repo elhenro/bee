@@ -28,13 +28,17 @@ convention.
 ## Build & test
 
 ```sh
-go build ./...
-go vet ./...
-go test ./...
+make check   # build, vet, race tests (-count=1 -shuffle=on), lint, tidy diff, govulncheck
+make fmt     # gofumpt + goimports (writes)
+make test    # go test -race -mod=readonly -count=1 -shuffle=on ./...
+make lint    # go vet ./... + golangci-lint run
+make vuln    # go tool govulncheck ./...
 ```
 
-CI runs the same on Linux, macOS, Windows. golangci-lint is also run via
-`.golangci.yml`.
+CI runs the same gates on Linux, macOS, Windows. golangci-lint uses
+`.golangci.yml` (standard set + bodyclose, depguard, errorlint, gosec,
+intrange, misspell, modernize, nilerr, nilnesserr, nolintlint, unconvert,
+whitespace; gosec is excluded in tests).
 
 ## Local development
 
@@ -54,10 +58,17 @@ BEE_HOME=/tmp/bee-dev go run ./cmd/bee
 - Code: ≤300 lines per Go file. Split before you bloat.
 - Comments: lowercase, minimal, skip articles. Only when non-obvious.
 - Errors: wrap with `%w` and a short call-site identifier
-  (`fmt.Errorf("foo: %w", err)`). Never swallow without a reason.
+  (`fmt.Errorf("foo: %w", err)`). Compare with `errors.Is`/`errors.As`.
+  Never swallow without a reason.
 - Imports grouped stdlib / third-party / project.
-- Tests next to code as `*_test.go`. Prefer table-driven.
-- No new deps unless absolutely necessary. Keep the dep tree small.
+- Tests next to code as `*_test.go`. Prefer table-driven. No `t.Skip`, no
+  live network or live LLM calls, no `time.Sleep` for synchronization.
+- `//nolint:<linter> // reason` only; prefer a real fix or a tighter config
+  exclusion. Bare `//nolint` fails `nolintlint`.
+- No new deps unless absolutely necessary. Keep the dep tree small; add no
+  module without explicit approval and keep `go mod tidy -diff` empty.
+- Keep `make vuln` clean: bump the Go directive/module when govulncheck
+  reports a fixed version.
 
 ## Commits
 

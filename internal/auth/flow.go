@@ -60,8 +60,8 @@ func postForm(ctx context.Context, tokenURL string, form url.Values) (*Token, er
 	if err != nil {
 		return nil, err
 	}
-	defer resp.Body.Close()
-	body, _ := io.ReadAll(resp.Body)
+	defer func() { _ = resp.Body.Close() }()
+	body, _ := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
 	if resp.StatusCode >= 300 {
 		return nil, fmt.Errorf("token endpoint %d: %s", resp.StatusCode, strings.TrimSpace(string(body)))
 	}
@@ -135,13 +135,13 @@ func Login(ctx context.Context, cfg LoginConfig) (*Token, error) {
 	if err != nil {
 		return nil, err
 	}
-	defer srv.Close()
+	defer func() { _ = srv.Close() }()
 
 	authURL := BuildAuthorizeURLWithExtras(cfg.AuthorizeEndpoint, cfg.ClientID, srv.URL, challenge, state, cfg.Scope, cfg.ExtraAuthorizeParams)
 	if oerr := openURL(authURL); oerr != nil && cfg.Stdout != nil {
-		fmt.Fprintf(cfg.Stdout, "open this URL in your browser:\n%s\n", authURL)
+		_, _ = fmt.Fprintf(cfg.Stdout, "open this URL in your browser:\n%s\n", authURL)
 	} else if cfg.Stdout != nil {
-		fmt.Fprintf(cfg.Stdout, "opening browser for OAuth login... if it doesn't open:\n%s\n", authURL)
+		_, _ = fmt.Fprintf(cfg.Stdout, "opening browser for OAuth login... if it doesn't open:\n%s\n", authURL)
 	}
 
 	select {

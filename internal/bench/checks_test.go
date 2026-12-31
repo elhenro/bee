@@ -34,7 +34,7 @@ func TestRunChecks_CmdWrongExit(t *testing.T) {
 
 func TestRunChecks_GrepMiss(t *testing.T) {
 	sandbox := t.TempDir()
-	os.WriteFile(filepath.Join(sandbox, "f.txt"), []byte("nothing here"), 0o644)
+	_ = os.WriteFile(filepath.Join(sandbox, "f.txt"), []byte("nothing here"), 0o644)
 	checks := []Check{{Kind: "grep", File: "$SANDBOX/f.txt", Pattern: "verbose"}}
 	_, ok := RunChecks(checks, sandbox, 30*time.Second)
 	if ok {

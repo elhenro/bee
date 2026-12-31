@@ -32,7 +32,7 @@ func runBee(ctx context.Context, t Task, opt Options, sandbox, sessDir, beeHome 
 
 	cctx, cancel := context.WithTimeout(ctx, opt.Timeout)
 	defer cancel()
-	cmd := exec.CommandContext(cctx, opt.BeeBin, args...)
+	cmd := exec.CommandContext(cctx, opt.BeeBin, args...) //nolint:gosec // user-selected bee binary under test, not attacker-controlled input
 	cmd.Dir = sandbox
 	cmd.Env = append(os.Environ(),
 		"BEE_SESSIONS_DIR="+sessDir,
@@ -58,7 +58,7 @@ func runShell(ctx context.Context, line, sandbox string, timeout time.Duration) 
 		ctx, cancel = context.WithTimeout(ctx, timeout)
 		defer cancel()
 	}
-	cmd := exec.CommandContext(ctx, "sh", "-c", strings.ReplaceAll(line, "$SANDBOX", sandbox))
+	cmd := exec.CommandContext(ctx, "sh", "-c", strings.ReplaceAll(line, "$SANDBOX", sandbox)) //nolint:gosec // task setup command from the benchmark suite, intentionally executed in the sandbox
 	cmd.Env = append(os.Environ(), "SANDBOX="+sandbox)
 	out, err := cmd.CombinedOutput()
 	return string(out), err

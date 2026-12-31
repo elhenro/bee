@@ -15,7 +15,7 @@ func TestFetchURL_ErrorStatusNotCached(t *testing.T) {
 			return
 		}
 		w.Header().Set("Content-Type", "text/plain")
-		w.Write([]byte("all good"))
+		_, _ = w.Write([]byte("all good"))
 	}))
 	defer srv.Close()
 
@@ -37,7 +37,7 @@ func TestFetchURL_SuccessCached(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		hits.Add(1)
 		w.Header().Set("Content-Type", "text/plain")
-		w.Write([]byte("ok"))
+		_, _ = w.Write([]byte("ok"))
 	}))
 	defer srv.Close()
 	for range 2 {

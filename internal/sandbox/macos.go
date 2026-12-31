@@ -70,6 +70,7 @@ const seatbeltWriteOpenHead = `(allow file-write*
     (subpath "/private/tmp")
     (subpath "/private/var/folders")
     (subpath "/tmp")`
+
 const seatbeltWriteOpenTail = `)
 `
 
@@ -153,6 +154,7 @@ func cwdAliases(cwd string) []string {
 		seen[p] = true
 		out = append(out, p)
 	}
+	//nolint:gosec // fixed absolute binary, cwd passed as an argument with no shell
 	if data, err := exec.Command("/usr/bin/realpath", cwd).Output(); err == nil {
 		p := strings.TrimRight(string(data), "\n")
 		if p != "" && !seen[p] {

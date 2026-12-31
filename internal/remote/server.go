@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/rand"
 	"encoding/base64"
+	"errors"
 	"fmt"
 	"io"
 	"net"
@@ -103,7 +104,7 @@ func (s *Server) Handler() http.Handler {
 }
 
 func (s *Server) logf(format string, args ...any) {
-	fmt.Fprintf(s.log, "remote: "+format+"\n", args...)
+	_, _ = fmt.Fprintf(s.log, "remote: "+format+"\n", args...)
 }
 
 // subscribe registers a buffered channel and returns it plus a history snapshot.
@@ -172,7 +173,11 @@ func (s *Server) Serve(ctx context.Context, ln net.Listener) error {
 	base, cancelBase := context.WithCancel(context.Background())
 	defer cancelBase()
 	s.life = base
-	srv := &http.Server{Handler: s.Handler(), BaseContext: func(net.Listener) context.Context { return base }}
+	srv := &http.Server{
+		Handler:           s.Handler(),
+		ReadHeaderTimeout: 10 * time.Second,
+		BaseContext:       func(net.Listener) context.Context { return base },
+	}
 	errc := make(chan error, 1)
 	go func() { errc <- srv.Serve(ln) }()
 
@@ -183,7 +188,7 @@ func (s *Server) Serve(ctx context.Context, ln net.Listener) error {
 		defer cancel()
 		return srv.Shutdown(shutdown)
 	case err := <-errc:
-		if err == http.ErrServerClosed {
+		if errors.Is(err, http.ErrServerClosed) {
 			return nil
 		}
 		return err

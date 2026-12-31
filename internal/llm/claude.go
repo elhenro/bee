@@ -54,6 +54,7 @@ func (p *ClaudeProvider) Name() string { return p.cfg.Name }
 
 // Stream issues a /messages call and emits Events on the returned channel.
 func (p *ClaudeProvider) Stream(ctx context.Context, req Request) (<-chan Event, error) {
+	//nolint:bodyclose // resp.Body is closed by the stream loop started in startStream
 	resp, err := p.do(ctx, req)
 	if err != nil {
 		return nil, err
@@ -98,7 +99,7 @@ func (p *ClaudeProvider) applyHeaders(r *http.Request, streaming bool) {
 // events. Used when req.Stream is false (rare for interactive use, common
 // for one-shot scripts).
 func (p *ClaudeProvider) nonStreamLoop(ctx context.Context, resp *http.Response, out chan<- Event) {
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	defer close(out)
 
 	var body struct {

@@ -13,7 +13,7 @@ import (
 // Best-effort: any failure returns a no-op unlock. The kernel drops the lock if
 // the holder crashes.
 func LockToken(dir, provider string) func() {
-	f, err := os.OpenFile(filepath.Join(dir, provider+".lock"), os.O_CREATE|os.O_RDWR, 0o600)
+	f, err := os.OpenFile(filepath.Join(dir, provider+".lock"), os.O_CREATE|os.O_RDWR, 0o600) //nolint:gosec // path under bee home auth dir
 	if err != nil {
 		return func() {}
 	}

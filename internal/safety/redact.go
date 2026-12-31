@@ -14,6 +14,8 @@ type pattern struct {
 }
 
 // secretName is the secret-ish identifier part shared by the assign patterns.
+//
+//nolint:gosec // regex pattern matching secret-like identifiers, not a credential
 const secretName = `(?:API[_-]?KEY|SECRET(?:[_-]?KEY)?|ACCESS[_-]?TOKEN|AUTH[_-]?TOKEN|PASSWORD|PASSWD|PRIVATE[_-]?KEY|CLIENT[_-]?SECRET)`
 
 // anyName is a case-insensitive secret-ish name; a bare `token` counts only as

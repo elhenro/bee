@@ -49,7 +49,7 @@ func (w *Worktree) Cleanup() error {
 	if err != nil {
 		// `git worktree remove` non-zero is non-fatal once we've nuked the
 		// dir, but surface the original combined output for diagnostics.
-		return fmt.Errorf("git worktree remove: %v: %s", err, strings.TrimSpace(string(out)))
+		return fmt.Errorf("git worktree remove: %w: %s", err, strings.TrimSpace(string(out)))
 	}
 	return rmErr
 }
@@ -69,7 +69,7 @@ func (w *Worktree) MergeBack() error {
 		return nil
 	}
 	if out, err := gitsafe.Command("-C", w.Path, "add", "-A").CombinedOutput(); err != nil {
-		return fmt.Errorf("git add: %v: %s", err, strings.TrimSpace(string(out)))
+		return fmt.Errorf("git add: %w: %s", err, strings.TrimSpace(string(out)))
 	}
 	patch, err := gitsafe.Command("-C", w.Path, "diff", "--cached", "--binary", w.base).Output()
 	if err != nil {
@@ -81,7 +81,7 @@ func (w *Worktree) MergeBack() error {
 	cmd := gitsafe.Command("-C", w.repoRoot, "apply", "--3way", "--whitespace=nowarn")
 	cmd.Stdin = bytes.NewReader(patch)
 	if out, err := cmd.CombinedOutput(); err != nil {
-		return fmt.Errorf("git apply: %v: %s", err, strings.TrimSpace(string(out)))
+		return fmt.Errorf("git apply: %w: %s", err, strings.TrimSpace(string(out)))
 	}
 	return nil
 }
@@ -121,7 +121,7 @@ func Create(repoRoot, label string) (*Worktree, error) {
 		}
 		parent = filepath.Join(common, "bee-worktrees")
 	}
-	if err := os.MkdirAll(parent, 0o755); err != nil {
+	if err := os.MkdirAll(parent, 0o750); err != nil {
 		// fall back to a sibling temp dir so the call still works.
 		parent, err = os.MkdirTemp(filepath.Dir(top), "bee-worktree-")
 		if err != nil {
@@ -138,7 +138,7 @@ func Create(repoRoot, label string) (*Worktree, error) {
 	}
 	cmd := gitsafe.Command("-C", top, "worktree", "add", "--detach", dir, base)
 	if out, err := cmd.CombinedOutput(); err != nil {
-		return nil, fmt.Errorf("git worktree add: %v: %s", err, strings.TrimSpace(string(out)))
+		return nil, fmt.Errorf("git worktree add: %w: %s", err, strings.TrimSpace(string(out)))
 	}
 	return &Worktree{Path: dir, repoRoot: top, base: base}, nil
 }

@@ -88,13 +88,9 @@ func (m Model) onLiveMsg(msg liveMsgMsg) (tea.Model, tea.Cmd) {
 	// reasoning block now lives in m.messages; clear the live partial so
 	// scrollback doesn't double-render it next View().
 	m.thinkPartial = ""
-	// thinking block just landed — reset loader rate tracking so the
-	// token-strip's first frame after the answer starts renders at the
-	// floor (3 particles) instead of the per-tick thinking char rate,
-	// which would otherwise burst in for a single frame at the
-	// thinking→answer transition. The braille loader that animates
-	// during thinking is unaffected (it doesn't read these fields); the
-	// cumulative ↓ figure also keeps including reasoning by design.
+	// thinking block just landed — reset the tok/s window so the busy-row
+	// rate starts fresh for the answer; the cumulative ↓ figure keeps
+	// including reasoning by design.
 	if hasThinkingBlock(msg.Msg) {
 		m.resetLoaderRate(m.turnOutChars)
 	}
@@ -105,7 +101,7 @@ func (m Model) onLiveMsg(msg liveMsgMsg) (tea.Model, tea.Cmd) {
 // resetLoaderRate zeroes the throughput readout; sampleChars is the new
 // baseline the next tick measures growth from.
 func (m *Model) resetLoaderRate(sampleChars int) {
-	m.loaderRate, m.loaderRateEMA, m.loaderRateTokS = 0, 0, 0
+	m.loaderRateTokS = 0
 	m.loaderSampleChars = sampleChars
 	m.loaderRateSamples = m.loaderRateSamples[:0]
 }

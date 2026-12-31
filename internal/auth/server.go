@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"html"
 	"net"
 	"net/http"
 	"net/url"
@@ -61,14 +62,14 @@ func StartLoopbackState(ctx context.Context, path string, fixedPort int, state s
 			case res <- CallbackResult{Err: errors.New(msg)}:
 			default:
 			}
-			fmt.Fprintf(w, "Login failed: %s. You can close this tab.", e)
+			_, _ = fmt.Fprintf(w, "Login failed: %s. You can close this tab.", html.EscapeString(e))
 			return
 		}
 		select {
 		case res <- CallbackResult{Code: q.Get("code"), State: q.Get("state")}:
 		default:
 		}
-		fmt.Fprint(w, "Login successful. You can close this tab.")
+		_, _ = fmt.Fprint(w, "Login successful. You can close this tab.")
 	})
 	srv := &http.Server{Handler: mux, ReadHeaderTimeout: 5 * time.Second}
 	go func() { _ = srv.Serve(ln) }()
@@ -76,7 +77,7 @@ func StartLoopbackState(ctx context.Context, path string, fixedPort int, state s
 	// shutdown on ctx done
 	go func() {
 		<-ctx.Done()
-		shutCtx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+		shutCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 2*time.Second)
 		defer cancel()
 		_ = srv.Shutdown(shutCtx)
 	}()

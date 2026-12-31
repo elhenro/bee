@@ -25,7 +25,7 @@ func TestBoolSettings_WiringMatchesKeys(t *testing.T) {
 		seen[mp] = f.key
 		rv := reflect.ValueOf(c).Elem()
 		found := ""
-		for i := 0; i < rv.NumField(); i++ {
+		for i := range rv.NumField() {
 			if rv.Field(i).Kind() == reflect.Bool && rv.Field(i).Addr().Interface().(*bool) == cp {
 				found, _, _ = strings.Cut(rv.Type().Field(i).Tag.Get("toml"), ",")
 			}

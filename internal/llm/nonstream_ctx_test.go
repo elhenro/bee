@@ -24,6 +24,7 @@ func TestNonStreamLoopsStopOnCancel(t *testing.T) {
 			out := make(chan Event) // unbuffered, nobody reading
 			done := make(chan struct{})
 			go func() {
+				//nolint:bodyclose // the stream loop closes the response body
 				l.run(ctx, sseResp(l.body), out)
 				close(done)
 			}()

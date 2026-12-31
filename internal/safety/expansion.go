@@ -46,7 +46,7 @@ func hasParamExpansion(s string) bool {
 
 // hasBraceExpansion reports an unquoted {..} holding a comma or a range.
 func hasBraceExpansion(s string) bool {
-	for i := 0; i < len(s); i++ {
+	for i := range len(s) {
 		if s[i] != '{' {
 			continue
 		}

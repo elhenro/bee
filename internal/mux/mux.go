@@ -58,6 +58,7 @@ func windowArgs(name, dir, cmd string, existing []string) []string {
 // OpenWindow opens (or focuses) a tmux window per o.
 func OpenWindow(o Opts) error {
 	args := windowArgs(o.Name, o.Dir, o.Cmd, listWindows())
+	//nolint:gosec // tmux args are local operator input, same trust model as a shell
 	return exec.Command("tmux", args...).Run()
 }
 
@@ -66,6 +67,7 @@ func OpenWindow(o Opts) error {
 // cmdline is operator-typed (same trust model as the inline ! shell), so the
 // shell interpolation here is intended, not an injection surface.
 func ExecCmd(cmdline, dir string) *exec.Cmd {
+	//nolint:gosec // cmdline is operator-typed, same trust model as the inline ! shell
 	c := exec.Command("sh", "-c", cmdline)
 	c.Dir = dir
 	// Wire the real terminal directly so the child (vim, etc.) bypasses any

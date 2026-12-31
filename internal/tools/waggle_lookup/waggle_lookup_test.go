@@ -122,7 +122,9 @@ func TestRun_RecordsExplicitUse(t *testing.T) {
 	t.Setenv("BEE_HOME", t.TempDir())
 	s, _ := waggle.ProjectStore("/p")
 	writeExec(t, s, "wag_u", "echo hello")
-	New(s).Run(context.Background(), map[string]any{"name": "wag_u"})
+	if _, err := New(s).Run(context.Background(), map[string]any{"name": "wag_u"}); err != nil {
+		t.Fatal(err)
+	}
 	stats, _ := waggle.ReadLedger(s.LedgerPath())
 	if stats["wag_u"].Uses != 1 {
 		t.Errorf("explicit follow not recorded: %+v", stats)

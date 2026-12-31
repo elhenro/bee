@@ -19,10 +19,6 @@ func (m Model) renderLive(maxRows int) string {
 	if m.state == StateStreaming {
 		parts = append(parts, m.renderStreamingParts(maxRows)...)
 	}
-	// tutorial typewriter renders through the real stream renderer
-	if m.tutorial.active && m.tutorial.typing {
-		parts = append(parts, m.stream.RenderStreaming(m.tutorial.typed, m.loaderFrame))
-	}
 	if m.compacting || m.handoffing {
 		parts = append(parts, m.renderCompactingRow())
 	}
@@ -49,28 +45,22 @@ func (m Model) renderLive(maxRows int) string {
 // the cost tracker's last event, output from the char count (÷4 estimate)
 func (m Model) loaderStatsNow() LoaderStats {
 	in := 0
-	outChars := m.turnOutChars
-	outTok := int(float64(outChars) / charsPerToken)
+	outTok := int(float64(m.turnOutChars) / charsPerToken)
 	if m.costs != nil {
 		in = m.costs.LastInput()
 		// queen/hive runs on sub-engines, so no deltas bump turnOutChars;
 		// fall back to the tracker's output so the figure isn't stuck at 0
 		d := m.costs.Total().Output - m.turnStartOutput
-		outTok, outChars = max(outTok, d), max(outChars, d)
+		outTok = max(outTok, d)
 	}
 	return LoaderStats{
 		InTokens:  in,
-		OutChars:  outChars,
 		OutTokens: outTok,
-		// smoothed: no 1-tick flash on first batch or reasoning→answer
-		Rate:     int(m.loaderRateEMA + 0.5),
-		RateTokS: m.loaderRateTokS,
-		Seed:     m.loaderSeed,
-		// consecutive idle ticks: the busy-row dance reads it as form
-		StallFrames: m.loaderStallFrames,
-		ShowIn:      m.showLoaderIn,
-		ShowOut:     m.showLoaderOut,
-		ShowRate:    m.showLoaderRate,
+		RateTokS:  m.loaderRateTokS,
+		Seed:      m.loaderSeed,
+		ShowIn:    m.showLoaderIn,
+		ShowOut:   m.showLoaderOut,
+		ShowRate:  m.showLoaderRate,
 	}
 }
 
@@ -170,27 +160,14 @@ func (m Model) spaced(row string) string {
 	return "\n" + row
 }
 
-// pinned braille loaders (BEE_LOADER=<name>): pre-token animation, then
-// text with the animated caret and, for strip, the readout row below
+// pinned bee loader: pre-token animation, then streaming text
 func (m Model) renderLegacyLoader(visible string, maxRows int) string {
 	if len(m.pendingTools) > 0 && visible == "" {
 		return m.renderPending()
 	}
-	// the strip takes a row below the text; reserve it from the clip
-	var strip string
-	if visible != "" {
-		strip = m.stream.RenderTokenStrip(m.loaderFrame)
-	}
-	clip := maxRows
-	if strip != "" && clip > 1 {
-		clip--
-	}
 	out := m.stream.RenderStreaming(visible, m.loaderFrame)
-	if clip > 0 && visible != "" {
-		out = m.stream.ClipStreamingTail(out, clip)
-	}
-	if strip != "" {
-		out += "\n" + strip
+	if maxRows > 0 && visible != "" {
+		out = m.stream.ClipStreamingTail(out, maxRows)
 	}
 	return out
 }

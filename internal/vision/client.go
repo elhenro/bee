@@ -113,7 +113,7 @@ func (c Client) post(ctx context.Context, path string, body map[string]any, out 
 	if err != nil {
 		return fmt.Errorf("vision request failed: %w", err)
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	if resp.StatusCode != http.StatusOK {
 		return fmt.Errorf("vision endpoint returned %d", resp.StatusCode)
 	}

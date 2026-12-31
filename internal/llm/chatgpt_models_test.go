@@ -22,7 +22,7 @@ func TestFetchChatGPTModels(t *testing.T) {
 				t.Errorf("%s = %q, want %q", k, got, want)
 			}
 		}
-		fmt.Fprint(w, `{"models":[
+		_, _ = fmt.Fprint(w, `{"models":[
 			{"slug":"gpt-5","display_name":"GPT-5","context_window":272000,"visibility":"list"},
 			{"slug":"hidden","visibility":"hide"},
 			{"slug":"","visibility":"list"},

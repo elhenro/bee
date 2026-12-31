@@ -64,8 +64,8 @@ func normalize(p string) string {
 
 func baseName(p string) string {
 	norm := normalize(p)
-	if i := strings.LastIndex(norm, "/"); i >= 0 {
-		return norm[i+1:]
+	if _, base, ok := strings.CutLast(norm, "/"); ok {
+		return base
 	}
 	return norm
 }

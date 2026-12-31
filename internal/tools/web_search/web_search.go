@@ -15,6 +15,14 @@ import (
 	"github.com/elhenro/bee/internal/tools"
 )
 
+// maxSearchResponseBytes caps the search API response so a hostile or broken
+// upstream cannot exhaust memory with an unbounded body.
+const maxSearchResponseBytes = 4 << 20
+
+// client is shared across calls so connections (and TLS sessions) are reused
+// instead of rebuilt per search.
+var client = &http.Client{Timeout: 15 * time.Second}
+
 // Config holds web_search configuration.
 type Config struct {
 	Enabled bool `toml:"enabled"`
@@ -85,9 +93,6 @@ func (t *Tool) Run(ctx context.Context, input map[string]any) (tools.Result, err
 	encodedQuery := url.QueryEscape(query)
 	reqURL := fmt.Sprintf("https://api.search.brave.com/res/v1/web/search?q=%s&count=%d", encodedQuery, count)
 
-	// Create HTTP client with 15s timeout
-	client := &http.Client{Timeout: 15 * time.Second}
-
 	// Create request
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, reqURL, nil)
 	if err != nil {
@@ -104,17 +109,21 @@ func (t *Tool) Run(ctx context.Context, input map[string]any) (tools.Result, err
 	if err != nil {
 		return tools.Result{Content: fmt.Sprintf("Error making request: %v", err), IsError: true}, nil
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 
-	// Read response body
-	body, err := io.ReadAll(resp.Body)
+	// Read response body (capped: an upstream must not be able to OOM us)
+	body, err := io.ReadAll(io.LimitReader(resp.Body, maxSearchResponseBytes+1))
 	if err != nil {
 		return tools.Result{Content: fmt.Sprintf("Error reading response: %v", err), IsError: true}, nil
+	}
+	if len(body) > maxSearchResponseBytes {
+		return tools.Result{Content: "Error reading response: body exceeds 4MB cap", IsError: true}, nil
 	}
 
 	// Check status code
 	if resp.StatusCode != http.StatusOK {
-		return tools.Result{Content: fmt.Sprintf("HTTP %d: %s", resp.StatusCode, body[:min(len(body), 500)]), IsError: true}, nil
+		snippet := strings.ToValidUTF8(string(body[:min(len(body), 500)]), "")
+		return tools.Result{Content: fmt.Sprintf("HTTP %d: %s", resp.StatusCode, snippet), IsError: true}, nil
 	}
 
 	// Parse JSON response

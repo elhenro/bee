@@ -27,7 +27,7 @@ func BenchmarkView_Idle(b *testing.B) {
 	m := benchModel(b)
 	m.state = StateIdle
 	b.ReportAllocs()
-	for i := 0; i < b.N; i++ {
+	for range b.N {
 		_ = m.View()
 	}
 }
@@ -37,7 +37,7 @@ func BenchmarkView_StreamingTick(b *testing.B) {
 	m := benchModel(b)
 	m.partial = strings.Repeat(benchPara, 12)
 	b.ReportAllocs()
-	for i := 0; i < b.N; i++ {
+	for i := range b.N {
 		m.loaderFrame = i
 		_ = m.View()
 	}
@@ -49,7 +49,7 @@ func BenchmarkView_StreamingDelta(b *testing.B) {
 	m := benchModel(b)
 	text := strings.Repeat(benchPara, 12)
 	b.ReportAllocs()
-	for i := 0; i < b.N; i++ {
+	for i := range b.N {
 		m.partial = text[:(i*7)%len(text)]
 		_ = m.View()
 	}
@@ -61,7 +61,7 @@ func BenchmarkRenderMessage_Markdown(b *testing.B) {
 		{Type: types.BlockText, Text: strings.Repeat(benchPara, 8) + "```go\nfunc main() {}\n```\n"},
 	}}
 	b.ReportAllocs()
-	for i := 0; i < b.N; i++ {
+	for range b.N {
 		_ = r.RenderMessage(msg)
 	}
 }
@@ -72,7 +72,7 @@ func BenchmarkRenderMessage_ToolCards(b *testing.B) {
 	res := resultMsg("u1", "replaced 1 occurrence", false)
 	r.RenderMessage(use)
 	b.ReportAllocs()
-	for i := 0; i < b.N; i++ {
+	for range b.N {
 		_ = r.RenderMessage(res)
 	}
 }

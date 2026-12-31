@@ -13,6 +13,8 @@ import (
 	"path/filepath"
 	"regexp"
 	"strings"
+
+	"github.com/elhenro/bee/internal/safety"
 )
 
 // MaxFileBytes caps each expanded file to keep prompts bounded.
@@ -54,12 +56,29 @@ func readForInline(cwd, rel string) (string, bool) {
 	if rel == "" || strings.HasPrefix(rel, "/") {
 		return "", false
 	}
-	abs := filepath.Join(cwd, filepath.Clean(rel))
+	base := filepath.Clean(cwd)
+	abs := filepath.Join(base, filepath.Clean(rel))
 	// keep us inside cwd — Clean + Join handles `..` but double-check.
-	if !strings.HasPrefix(abs, filepath.Clean(cwd)+string(filepath.Separator)) && abs != filepath.Clean(cwd) {
+	if !strings.HasPrefix(abs, base+string(filepath.Separator)) && abs != base {
 		return "", false
 	}
-	data, truncated, ok := readCapped(abs)
+	// Resolve links before reading: a symlink inside cwd can point out of it
+	// (or at a secret file) and must not be inlined into the prompt.
+	realBase, err := filepath.EvalSymlinks(base)
+	if err != nil {
+		realBase = base
+	}
+	real, err := filepath.EvalSymlinks(abs)
+	if err != nil {
+		return "", false
+	}
+	if !strings.HasPrefix(real, realBase+string(filepath.Separator)) && real != realBase {
+		return "", false
+	}
+	if safety.CheckReadable(real) != nil || safety.CheckReadable(strings.ToLower(real)) != nil {
+		return "", false
+	}
+	data, truncated, ok := readCapped(real)
 	if !ok {
 		return "", false
 	}
@@ -77,11 +96,12 @@ func readCapped(path string) (data []byte, truncated, ok bool) {
 	if err != nil || info.IsDir() {
 		return nil, false, false
 	}
+	//nolint:gosec // path is an @-imported context file chosen by the user
 	f, err := os.Open(path)
 	if err != nil {
 		return nil, false, false
 	}
-	defer f.Close()
+	defer func() { _ = f.Close() }()
 	data, err = io.ReadAll(io.LimitReader(f, MaxFileBytes+1))
 	if err != nil || isBinaryBytes(data) {
 		return nil, false, false

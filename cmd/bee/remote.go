@@ -44,9 +44,9 @@ func runRemoteControl(args []string) {
 		fmt.Fprintln(os.Stderr, "anyone on your LAN who opens the URL can run tools on this machine with full access.")
 		exitf(2, "to proceed: re-run with --yes, or pick a tighter scope with --sandbox workspace-write.")
 	}
-	fmt.Fprintf(os.Stdout, "remote-control: clients execute locally under sandbox scope %s\n", scope)
+	_, _ = fmt.Fprintf(os.Stdout, "remote-control: clients execute locally under sandbox scope %s\n", scope)
 	if *yolo || cfg.Yolo {
-		fmt.Fprintln(os.Stdout, "remote-control: dangerous commands are auto-approved")
+		_, _ = fmt.Fprintln(os.Stdout, "remote-control: dangerous commands are auto-approved")
 	}
 
 	prov := mustProvider("bee remote-control", cfg)
@@ -55,7 +55,7 @@ func runRemoteControl(args []string) {
 	storeDir, _ := knowledge.StoreDir()
 	app := headlessApprover(cfg, *yolo, "--yolo")
 	if c, ok := app.(*approval.Cache); ok {
-		defer c.Flush()
+		defer func() { _ = c.Flush() }()
 	}
 	reg, err := buildToolsWithApprover(cwd, cfg, prov, storeDir, app)
 	if err != nil {
@@ -69,7 +69,7 @@ func runRemoteControl(args []string) {
 	if err != nil {
 		exitf(1, "bee remote-control: session: %v", err)
 	}
-	defer roll.Close()
+	defer func() { _ = roll.Close() }()
 
 	eng := newHeadlessEngine(prov, reg, skillReg, cfg, cwd, roll, os.Stdout)
 
@@ -90,27 +90,27 @@ func runRemoteControl(args []string) {
 	if *lan {
 		// LAN bind: the URL carries a routable host, so another device can reach
 		// it — print it with a scannable QR.
-		fmt.Fprintf(os.Stdout, "\n  open from another device:\n  %s\n\n", url)
+		_, _ = fmt.Fprintf(os.Stdout, "\n  open from another device:\n  %s\n\n", url)
 		if qr, err := remote.RenderQR(url); err == nil {
-			fmt.Fprint(os.Stdout, qr)
-			fmt.Fprintln(os.Stdout)
+			_, _ = fmt.Fprint(os.Stdout, qr)
+			_, _ = fmt.Fprintln(os.Stdout)
 		}
 	} else {
 		// loopback bind (default): the URL is local-only, so don't claim it works
 		// from another device or render a useless QR. Point at --lan instead.
-		fmt.Fprintf(os.Stdout, "\n  local URL (loopback only):\n  %s\n\n", url)
-		fmt.Fprintln(os.Stdout, "  to drive this from another device (phone, tablet), re-run with --lan.")
-		fmt.Fprintln(os.Stdout, "  the access token rides in a cleartext HTTP URL — only expose on a trusted network.")
-		fmt.Fprintln(os.Stdout)
+		_, _ = fmt.Fprintf(os.Stdout, "\n  local URL (loopback only):\n  %s\n\n", url)
+		_, _ = fmt.Fprintln(os.Stdout, "  to drive this from another device (phone, tablet), re-run with --lan.")
+		_, _ = fmt.Fprintln(os.Stdout, "  the access token rides in a cleartext HTTP URL — only expose on a trusted network.")
+		_, _ = fmt.Fprintln(os.Stdout)
 	}
-	fmt.Fprintln(os.Stdout, "  press Ctrl+C to stop")
+	_, _ = fmt.Fprintln(os.Stdout, "  press Ctrl+C to stop")
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	if err := srv.Serve(ctx, ln); err != nil {
-		fmt.Fprintf(os.Stderr, "bee remote-control: serve: %v\n", err)
+		_, _ = fmt.Fprintf(os.Stderr, "bee remote-control: serve: %v\n", err)
 	}
-	fmt.Fprintln(os.Stdout, "remote-control: stopped")
+	_, _ = fmt.Fprintln(os.Stdout, "remote-control: stopped")
 }
 
 // remoteEngine adapts *loop.Engine to remote.Engine. It keeps the running

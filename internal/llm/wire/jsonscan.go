@@ -9,7 +9,7 @@ import "iter"
 func OutsideStrings[T ~string | ~[]byte](s T) iter.Seq2[int, byte] {
 	return func(yield func(int, byte) bool) {
 		inStr, esc := false, false
-		for i := 0; i < len(s); i++ {
+		for i := range len(s) {
 			c := s[i]
 			switch {
 			case esc:

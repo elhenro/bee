@@ -62,13 +62,17 @@ func TestReadImageTooBig(t *testing.T) {
 func TestReadImageExtensionDoesNotTrustBytes(t *testing.T) {
 	dir := t.TempDir()
 	txt := filepath.Join(dir, "notes.png")
-	os.WriteFile(txt, []byte("just words\n"), 0o644)
+	if err := os.WriteFile(txt, []byte("just words\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
 	res, _ := New().Run(context.Background(), map[string]any{"path": txt})
 	if res.IsError || len(res.Images) != 0 || !strings.Contains(res.Content, "just words") {
 		t.Fatalf("text file should read as text: %+v", res)
 	}
 	bin := filepath.Join(dir, "fake.jpg")
-	os.WriteFile(bin, append([]byte{0, 1, 2, 3}, make([]byte, 64)...), 0o644)
+	if err := os.WriteFile(bin, append([]byte{0, 1, 2, 3}, make([]byte, 64)...), 0o644); err != nil {
+		t.Fatal(err)
+	}
 	res, _ = New().Run(context.Background(), map[string]any{"path": bin})
 	if !res.IsError || len(res.Images) != 0 || !strings.Contains(res.Content, "binary") {
 		t.Fatalf("fake picture should be refused as binary: %+v", res)

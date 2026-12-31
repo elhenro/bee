@@ -113,11 +113,11 @@ func (t *Tool) Run(ctx context.Context, in map[string]any) (tools.Result, error)
 		}, nil
 	}
 
-	if err := os.MkdirAll(filepath.Dir(abs), 0o755); err != nil {
-		return tools.Result{Content: err.Error(), IsError: true}, nil
+	if err := os.MkdirAll(filepath.Dir(abs), 0o750); err != nil {
+		return tools.Result{Content: err.Error(), IsError: true}, nil //nolint:nilerr // tool errors are returned in Result, not as Go errors
 	}
 	if err := os.WriteFile(abs, []byte(content), mode); err != nil {
-		return tools.Result{Content: err.Error(), IsError: true}, nil
+		return tools.Result{Content: err.Error(), IsError: true}, nil //nolint:nilerr // tool errors are returned in Result, not as Go errors
 	}
 	return tools.Result{Content: fmt.Sprintf("wrote %d bytes to %s", len(content), abs)}, nil
 }

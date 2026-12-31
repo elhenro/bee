@@ -28,7 +28,7 @@ func zzzDir(elem ...string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	if err := os.MkdirAll(d, 0o755); err != nil {
+	if err := os.MkdirAll(d, 0o750); err != nil {
 		return "", err
 	}
 	return d, nil
@@ -79,7 +79,7 @@ func LoadMeta(id string) (*Run, error) {
 	if err != nil {
 		return nil, err
 	}
-	data, err := os.ReadFile(p)
+	data, err := os.ReadFile(p) //nolint:gosec // reads state under the zzz directory
 	if err != nil {
 		return nil, err
 	}
@@ -107,7 +107,7 @@ func LoadPrompt(id string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	b, err := os.ReadFile(p)
+	b, err := os.ReadFile(p) //nolint:gosec // reads state under the zzz directory
 	if err != nil {
 		return "", err
 	}
@@ -123,11 +123,11 @@ func AppendEvent(id string, ev Event) error {
 	if ev.Time.IsZero() {
 		ev.Time = time.Now().UTC()
 	}
-	f, err := os.OpenFile(filepath.Join(dir, "events.jsonl"), os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644)
+	f, err := os.OpenFile(filepath.Join(dir, "events.jsonl"), os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644) //nolint:gosec // writes run events under the zzz directory
 	if err != nil {
 		return err
 	}
-	defer f.Close()
+	defer func() { _ = f.Close() }()
 	data, err := json.Marshal(ev)
 	if err != nil {
 		return err

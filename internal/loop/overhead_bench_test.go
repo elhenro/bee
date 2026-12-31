@@ -49,7 +49,7 @@ func benchRun(b *testing.B, iters int, withSessions, withCosts bool, resultBytes
 		return tools.Result{Content: body}, nil
 	}})
 	b.ResetTimer()
-	for n := 0; n < b.N; n++ {
+	for range b.N {
 		eng, _ := newEngine(&instantProvider{n: int32(iters)}, reg)
 		if withSessions {
 			r, err := session.Open("bench")
@@ -57,7 +57,7 @@ func benchRun(b *testing.B, iters int, withSessions, withCosts bool, resultBytes
 				b.Fatal(err)
 			}
 			eng.Sessions = r
-			defer r.Close()
+			defer func() { _ = r.Close() }()
 		}
 		if withCosts {
 			eng.Costs = cost.New()

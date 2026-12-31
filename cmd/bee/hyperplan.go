@@ -96,7 +96,7 @@ func runHyperplan(args []string) {
 	critics := make([]hivepkg.Runner, 0, opts.N)
 	prompts := make([]string, 0, opts.N)
 	closers := make([]io.Closer, 0, opts.N+1)
-	for i := 0; i < opts.N; i++ {
+	for i := range opts.N {
 		eng, sess, err := newEngine(prov, criticReg, skillReg, cfg, cwd)
 		if err != nil {
 			exitf(1, "bee hyperplan: critic %d session: %v", i, err)
@@ -131,7 +131,7 @@ func runHyperplan(args []string) {
 		os.Exit(1)
 	}
 
-	fmt.Fprintln(os.Stdout, refined)
+	_, _ = fmt.Fprintln(os.Stdout, refined)
 	printCritiques(os.Stderr, critiques)
 }
 
@@ -207,14 +207,14 @@ func synthesize(ctx context.Context, synth hivepkg.Runner, plan string, critique
 // printCritiques dumps raw critic outputs as a "see also" section. Goes to
 // stderr so refined plan on stdout stays pipe-friendly.
 func printCritiques(w io.Writer, critiques []criticResult) {
-	fmt.Fprintln(w)
-	fmt.Fprintln(w, "see also — raw critiques:")
+	_, _ = fmt.Fprintln(w)
+	_, _ = fmt.Fprintln(w, "see also — raw critiques:")
 	for i, c := range critiques {
-		fmt.Fprintf(w, "\n--- critique %d (%s) ---\n", i+1, c.Angle)
+		_, _ = fmt.Fprintf(w, "\n--- critique %d (%s) ---\n", i+1, c.Angle)
 		if c.Err != nil {
-			fmt.Fprintf(w, "error: %v\n", c.Err)
+			_, _ = fmt.Fprintf(w, "error: %v\n", c.Err)
 			continue
 		}
-		fmt.Fprintln(w, c.Text)
+		_, _ = fmt.Fprintln(w, c.Text)
 	}
 }

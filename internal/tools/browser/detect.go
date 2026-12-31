@@ -1,3 +1,5 @@
+//go:build browser
+
 // Package browser provides native chromedp-backed browser tools so bee
 // agents can open, snapshot, click, and read the console of the page they
 // are building. Drives an existing Chrome/Chromium install; never bundles a

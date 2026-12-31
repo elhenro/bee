@@ -28,7 +28,7 @@ func loadImage(p string) (types.ContentBlock, string, bool) {
 	if !ok {
 		return types.ContentBlock{}, "", false
 	}
-	data, err := os.ReadFile(p)
+	data, err := os.ReadFile(p) //nolint:gosec // reads a user-supplied image path
 	if err != nil {
 		return types.ContentBlock{}, "", false
 	}

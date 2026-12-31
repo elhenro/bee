@@ -3,6 +3,7 @@ package herdr
 import (
 	"bufio"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net"
 	"sync/atomic"
@@ -24,7 +25,7 @@ func (u unixSender) send(method string, params map[string]any) error {
 			return nil
 		}
 		// a server that answered with an error will not change its mind
-		if _, ok := err.(serverError); ok {
+		if _, ok := errors.AsType[serverError](err); ok {
 			return err
 		}
 	}
@@ -36,7 +37,7 @@ func (u unixSender) try(method string, params map[string]any, d time.Duration) e
 	if err != nil {
 		return err
 	}
-	defer c.Close()
+	defer func() { _ = c.Close() }()
 	_ = c.SetDeadline(time.Now().Add(d))
 	req := map[string]any{
 		"id":     fmt.Sprintf("%s:%d:%d", source, time.Now().UnixMilli(), reqCounter.Add(1)),

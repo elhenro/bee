@@ -94,7 +94,7 @@ func headlessRun(args []string) int {
 	storeDir, _ := knowledge.StoreDir()
 	app := buildHeadlessApprover(cfg, ef.autoApprove())
 	if c, ok := app.(*approval.Cache); ok {
-		defer c.Flush()
+		defer func() { _ = c.Flush() }()
 	}
 	// background commands, only for a run shape that waits for them (see awaitJobs)
 	jm := headlessJobs(*bgLoop, *skillName, userMsg)
@@ -123,7 +123,7 @@ func headlessRun(args []string) int {
 	if err != nil {
 		exitf(1, "bee run: session: %v", err)
 	}
-	defer roll.Close()
+	defer func() { _ = roll.Close() }()
 	defer herdr.Close()
 
 	// the queen hive only runs in the TUI; headless falls back to a single
@@ -190,7 +190,7 @@ func headlessRun(args []string) int {
 	}
 	if !*jsonOut {
 		// trailing newline so prompts don't merge with assistant output
-		fmt.Fprintln(os.Stdout)
+		_, _ = fmt.Fprintln(os.Stdout)
 	}
 	fmt.Fprintf(os.Stderr, "bee back %s\n", sessID)
 	return 0

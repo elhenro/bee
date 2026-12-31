@@ -18,7 +18,7 @@ import (
 //  3. NOT keep iterating after the escalation
 func TestEngineRun_EscalateToolBailsLoop(t *testing.T) {
 	reg := tools.NewRegistry()
-	reg.Register(escalate.New())
+	_ = reg.Register(escalate.New())
 
 	use := &types.ToolUse{
 		ID:    "u-esc",

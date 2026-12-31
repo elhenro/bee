@@ -23,13 +23,13 @@ func serve(t *testing.T, reply string) (string, <-chan map[string]any) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	t.Cleanup(func() { os.RemoveAll(dir) })
+	t.Cleanup(func() { _ = os.RemoveAll(dir) })
 	path := filepath.Join(dir, "s.sock")
 	ln, err := net.Listen("unix", path)
 	if err != nil {
 		t.Fatal(err)
 	}
-	t.Cleanup(func() { ln.Close() })
+	t.Cleanup(func() { _ = ln.Close() })
 	got := make(chan map[string]any, 8)
 	go func() {
 		for {
@@ -42,7 +42,7 @@ func serve(t *testing.T, reply string) (string, <-chan map[string]any) {
 			_ = json.Unmarshal(line, &req)
 			got <- req
 			_, _ = c.Write([]byte(reply + "\n"))
-			c.Close()
+			_ = c.Close()
 		}
 	}()
 	return path, got

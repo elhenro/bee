@@ -34,7 +34,7 @@ func (h engineHost) RunBee(ctx context.Context, prompt string, allow []string) (
 	if err != nil {
 		return "", err
 	}
-	defer roll.Close()
+	defer func() { _ = roll.Close() }()
 	if len(allow) > 0 {
 		if w.Tools, err = filterTools(h.eng.Tools, strings.Join(allow, ",")); err != nil {
 			return "", err
@@ -70,7 +70,7 @@ func runRecipeHeadless(eng *loop.Engine, s skills.Skill, args []string) int {
 		return 1
 	}
 	if res.Output != "" {
-		fmt.Fprintln(os.Stdout, strings.TrimRight(res.Output, "\n"))
+		_, _ = fmt.Fprintln(os.Stdout, strings.TrimRight(res.Output, "\n"))
 	}
 	switch res.Status {
 	case recipe.StatusEscalate:

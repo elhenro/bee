@@ -22,9 +22,9 @@ func registerBackground(r *Registry) {
 				if err != nil {
 					return "", err
 				}
-				out, err := exec.Command(self, "bg", strings.Join(args, " ")).CombinedOutput()
+				out, err := exec.Command(self, "bg", strings.Join(args, " ")).CombinedOutput() //nolint:gosec // re-execs the running bee binary with the user's own args
 				if err != nil {
-					return "", fmt.Errorf("/bg: %v: %s", err, out)
+					return "", fmt.Errorf("/bg: %w: %s", err, out)
 				}
 				return strings.TrimSpace(string(out)), nil
 			},

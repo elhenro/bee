@@ -11,8 +11,10 @@ import (
 
 // argsSummaryCompact / argsSummaryVerbose cap tool-input json so cards stay
 // one-liners; verbose mode lets longer key paths through.
-const argsSummaryCompact = 40
-const argsSummaryVerbose = 120
+const (
+	argsSummaryCompact = 40
+	argsSummaryVerbose = 120
+)
 
 // OSC 133 prompt-zone marks. Terminals with shell integration (iTerm,
 // Ghostty, wezterm) let cmd+↑/↓ jump between user/assistant turns in
@@ -80,16 +82,10 @@ type StreamRenderer struct {
 	clipped bool
 	// reply already printed its marker (progressive flush), no second ⬢
 	cont bool
-	// pulse phase of in-flight call bullets
-	pendingFrame int
 	// output rows of the call that is running, hung under its pending row
 	tailID, tailText string
-	// compactingVariant selects one of the three /compact swarm animations.
-	// Picked at frame 0 of each compacting run, sticks for the duration.
-	compactingVariant int
-	// loaderStats feeds the default token-stream loader the live turn figures
-	// (input tokens, output chars, throughput, seed). Set by the view each
-	// render before the loader/strip is painted.
+	// loaderStats feeds the busy row the live turn figures (tokens,
+	// throughput, seed). Set by the view each render.
 	loaderStats LoaderStats
 
 	// streaming render cache. View() is called on every key/tick/window event
@@ -130,8 +126,7 @@ func (r *StreamRenderer) SetLoaderStyle(s LoaderStyle) {
 	r.invalidateStreamCache()
 }
 
-// SetLoaderStats feeds the default token-stream loader the live turn
-// figures. No-op for pinned named styles, which ignore the stats.
+// SetLoaderStats feeds the busy row the live turn figures.
 func (r *StreamRenderer) SetLoaderStats(s LoaderStats) { r.loaderStats = s }
 
 // SetVerbose toggles full tool-output rendering. Compact (default) keeps
@@ -156,9 +151,8 @@ func (r *StreamRenderer) SetShowCallDetail(v bool) { r.showCallDetail = v }
 // previews. Off returns raw content; on (default) emits ANSI-colored tokens.
 func (r *StreamRenderer) SetHighlight(v bool) { r.highlight = v }
 
-// SetShowLoader toggles the streaming "generating" animation. Off swaps the
-// braille loader/caret for a static ⬢ marker so the row still signals
-// activity without motion.
+// SetShowLoader toggles the streaming "generating" animation. Off leaves a
+// static ⬢ marker so the row still signals activity without motion.
 func (r *StreamRenderer) SetShowLoader(v bool) {
 	r.showLoader = v
 	r.invalidateStreamCache()

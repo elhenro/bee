@@ -77,7 +77,7 @@ func TestServeShutdownCancelsTurn(t *testing.T) {
 	go func() {
 		resp, err := http.Post(url+"send", "application/json", strings.NewReader(`{"text":"hi"}`))
 		if err == nil {
-			resp.Body.Close()
+			_ = resp.Body.Close()
 		}
 	}()
 	<-eng.started
@@ -90,5 +90,7 @@ func TestServeShutdownCancelsTurn(t *testing.T) {
 	case <-time.After(3 * time.Second):
 		t.Fatal("turn still running after shutdown")
 	}
-	<-served
+	if err := <-served; err != nil {
+		t.Errorf("Serve returned %v", err)
+	}
 }

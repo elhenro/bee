@@ -77,7 +77,7 @@ func (t *Tool) Run(ctx context.Context, input map[string]any) (tools.Result, err
 			"hunk header or line prefix malformed. for small in-file edits, prefer edit_diff " +
 			"(literal find/replace) or hashline_edit (LINE#ID anchors from read with hashline=true). " +
 			"if you must use apply_patch, re-read the target with read first and copy exact context lines."
-		return tools.Result{Content: hint, IsError: true}, nil
+		return tools.Result{Content: hint, IsError: true}, nil //nolint:nilerr // tool errors are returned in Result, not as Go errors
 	}
 	if len(files) == 0 {
 		return tools.Result{Content: "patch contained no file diffs", IsError: true}, nil

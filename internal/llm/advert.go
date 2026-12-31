@@ -117,7 +117,7 @@ func firstSentence(s string) string {
 	if i := strings.IndexByte(s, '\n'); i > 0 {
 		return strings.TrimSpace(s[:i])
 	}
-	for i := 0; i < len(s)-1; i++ {
+	for i := range len(s) - 1 {
 		if s[i] != '.' {
 			continue
 		}

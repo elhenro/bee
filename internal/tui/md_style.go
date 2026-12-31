@@ -34,7 +34,7 @@ func markdownStyle(dark bool) ansi.StyleConfig {
 	}
 	prim := func(color string) ansi.StylePrimitive { return ansi.StylePrimitive{Color: new(color)} }
 	heading := func(color string) ansi.StyleBlock {
-		return ansi.StyleBlock{StylePrimitive: ansi.StylePrimitive{Color: new(color), Bold: new(true)}}
+		return ansi.StyleBlock{Color: new(color), Bold: new(true)}
 	}
 	return ansi.StyleConfig{
 		Document:  ansi.StyleBlock{StylePrimitive: prim(t.body)},

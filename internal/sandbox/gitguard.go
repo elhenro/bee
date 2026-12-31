@@ -63,6 +63,7 @@ func moduleGuards(modules string) []string {
 	base := strings.Count(modules, string(filepath.Separator))
 	_ = filepath.WalkDir(modules, func(p string, d fs.DirEntry, err error) error {
 		if err != nil {
+			//nolint:nilerr // unreadable dirs are skipped during the bounded walk
 			return nil
 		}
 		if strings.Count(p, string(filepath.Separator))-base > 8 {

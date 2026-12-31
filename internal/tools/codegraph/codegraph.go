@@ -122,7 +122,7 @@ func (t *Tool) Run(ctx context.Context, in map[string]any) (tools.Result, error)
 	runCtx, cancel := context.WithTimeout(ctx, t.timeout)
 	defer cancel()
 
-	cmd := exec.CommandContext(runCtx, t.bin, argv...)
+	cmd := exec.CommandContext(runCtx, t.bin, argv...) //nolint:gosec // runs the configured codegraph binary
 	cmd.Dir = t.cwd
 	var stdout, stderr bytes.Buffer
 	cmd.Stdout = &stdout

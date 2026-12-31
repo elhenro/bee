@@ -740,24 +740,21 @@ func TestModel_FlushStripsFlushedPrefix(t *testing.T) {
 	}
 }
 
-// Submit during intro must fast-forward the banner so the user msg flushes
-// immediately instead of waiting for turnDone. Regression: previously
-// flush() returned nil while introActive/introDone was set, hiding the
-// first prompt until generation completed.
-func TestModel_FlushDuringIntro_PushesBannerAndMessages(t *testing.T) {
+// The static banner is anchored in scrollback once, before the first flushed
+// message; later flushes must not repeat it.
+func TestModel_FlushAnchorsBannerOnce(t *testing.T) {
 	m := newTestModel(t)
-	m.introActive = true
-	m.introDoneFrame = 0
+	m.width = 80
+	m.showBanner = true
 	m.messages = append(m.messages, types.Message{
 		Role:    types.RoleUser,
 		Content: []types.ContentBlock{{Type: types.BlockText, Text: "hi"}},
 	})
-	cmd := m.flush()
-	if cmd == nil {
-		t.Fatal("flush during intro should not return nil — user msg would be hidden until next flush")
+	if cmd := m.flush(); cmd == nil {
+		t.Fatal("flush should print banner + message")
 	}
-	if m.introActive || m.introDone {
-		t.Fatalf("flush must clear intro flags; got introActive=%v introDone=%v", m.introActive, m.introDone)
+	if !m.bannerDone {
+		t.Fatal("flush must mark the banner anchored")
 	}
 	if m.printedCount != len(m.messages) {
 		t.Fatalf("flush should advance printedCount; got %d want %d", m.printedCount, len(m.messages))
@@ -771,8 +768,6 @@ func TestModel_FlushDuringIntro_PushesBannerAndMessages(t *testing.T) {
 // Regression: summary swallowed whenever compaction shrank the message count.
 func TestModel_CompactDone_FlushesSummaryAfterShrink(t *testing.T) {
 	m := newTestModel(t)
-	m.introActive = false
-	m.introDone = false
 	m.compacting = true
 	// long, fully-printed scrollback (10 msgs already flushed).
 	m.messages = nil
@@ -815,8 +810,6 @@ func TestModel_CompactDone_FlushesSummaryAfterShrink(t *testing.T) {
 // exercised through the queue path.
 func TestModel_CompactDone_QueuedSubmit_StillFlushesSummary(t *testing.T) {
 	m := newTestModel(t)
-	m.introActive = false
-	m.introDone = false
 	m.compacting = true
 	m.queuedMidCompact = "continue"
 	m.messages = nil
@@ -867,8 +860,6 @@ func TestModel_CompactDone_QueuedSubmit_StillFlushesSummary(t *testing.T) {
 // compacting animation and above the input bar.
 func TestModel_QueuedMidCompact_LiveViewAndNoScrollbackEcho(t *testing.T) {
 	m := newTestModel(t)
-	m.introActive = false
-	m.introDone = false
 	m.compacting = true
 	m.queuedMidCompact = "continue"
 
@@ -1134,7 +1125,6 @@ func TestOnLiveMsg_ThinkingResetsLoaderRate(t *testing.T) {
 	m := newTestModel(t)
 	m.state = StateStreaming
 	m.turnOutChars = 1234
-	m.loaderRate = 200
 	m.loaderSampleChars = 1000
 	m.loaderRateTokS = 12.5
 	m.loaderRateSamples = []rateSample{{at: time.Now(), chars: 50}}
@@ -1148,9 +1138,6 @@ func TestOnLiveMsg_ThinkingResetsLoaderRate(t *testing.T) {
 	m2, _ := m.Update(liveMsgMsg{Msg: thinkMsg})
 	got := m2.(Model)
 
-	if got.loaderRate != 0 {
-		t.Errorf("loaderRate = %d, want 0", got.loaderRate)
-	}
 	if got.loaderSampleChars != got.turnOutChars {
 		t.Errorf("loaderSampleChars = %d, want %d (turnOutChars)", got.loaderSampleChars, got.turnOutChars)
 	}
@@ -1173,7 +1160,6 @@ func TestOnLiveMsg_TextMsgLeavesLoaderRateAlone(t *testing.T) {
 	m := newTestModel(t)
 	m.state = StateStreaming
 	m.turnOutChars = 800
-	m.loaderRate = 40
 	m.loaderSampleChars = 760
 	m.loaderRateTokS = 5.0
 	m.loaderRateSamples = []rateSample{{at: time.Now(), chars: 40}}
@@ -1185,9 +1171,6 @@ func TestOnLiveMsg_TextMsgLeavesLoaderRateAlone(t *testing.T) {
 	m2, _ := m.Update(liveMsgMsg{Msg: textMsg})
 	got := m2.(Model)
 
-	if got.loaderRate != 40 {
-		t.Errorf("loaderRate = %d, want 40 (unchanged)", got.loaderRate)
-	}
 	if got.loaderSampleChars != 760 {
 		t.Errorf("loaderSampleChars = %d, want 760 (unchanged)", got.loaderSampleChars)
 	}

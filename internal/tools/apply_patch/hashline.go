@@ -19,6 +19,7 @@ package apply_patch
 
 import (
 	"encoding/binary"
+	"math"
 	"math/bits"
 	"regexp"
 	"strings"
@@ -36,7 +37,7 @@ func Tag(line string, lineNumber int) string {
 	var seed uint32
 	if !alnumRe.MatchString(stripped) {
 		if lineNumber > 0 {
-			seed = uint32(lineNumber)
+			seed = uint32(min(lineNumber, math.MaxUint32))
 		}
 	}
 	h := xxh32([]byte(stripped), seed)
@@ -84,7 +85,7 @@ func xxh32(data []byte, seed uint32) uint32 {
 		h = seed + xxh32Prime5
 	}
 
-	h += uint32(n)
+	h += uint32(min(n, math.MaxUint32))
 
 	for n-p >= 4 {
 		h += binary.LittleEndian.Uint32(data[p:]) * xxh32Prime3

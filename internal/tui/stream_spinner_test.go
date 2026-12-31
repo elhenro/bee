@@ -29,17 +29,6 @@ func TestRenderSpinner_ShowsVerbElapsedTokensAndHint(t *testing.T) {
 	}
 }
 
-func TestRenderSpinner_DanceChangesWithFrame(t *testing.T) {
-	r := spinnerRenderer()
-	seen := map[string]bool{}
-	for f := range waggleCycle {
-		seen[stripANSI(r.RenderSpinner(f, 0))[1:5]] = true
-	}
-	if len(seen) != waggleCycle {
-		t.Fatalf("expected %d distinct dance frames across a cycle, got %d", waggleCycle, len(seen))
-	}
-}
-
 func TestRenderSpinner_StaticMarkWhenMotionOff(t *testing.T) {
 	r := spinnerRenderer()
 	r.SetShowLoader(false)

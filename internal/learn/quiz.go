@@ -36,11 +36,11 @@ func Cards(msgs []types.Message, cwd string, limit int) []Card {
 func Quiz(in io.Reader, out io.Writer, cards []Card) {
 	sc := bufio.NewScanner(in)
 	for i, c := range cards {
-		fmt.Fprintf(out, "%d/%d  %s changed. Why? (enter to skip)\n> ", i+1, len(cards), Clean(c.Path))
+		_, _ = fmt.Fprintf(out, "%d/%d  %s changed. Why? (enter to skip)\n> ", i+1, len(cards), Clean(c.Path))
 		if !sc.Scan() {
-			fmt.Fprintln(out)
+			_, _ = fmt.Fprintln(out)
 			return
 		}
-		fmt.Fprintf(out, "   agent: %s\n\n", Clean(c.Why))
+		_, _ = fmt.Fprintf(out, "   agent: %s\n\n", Clean(c.Why))
 	}
 }

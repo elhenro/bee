@@ -47,7 +47,9 @@ func TestListEmptyAndPopulated(t *testing.T) {
 func TestOutputShowsPartialOutput(t *testing.T) {
 	m := jobs.New()
 	defer m.Close()
-	m.Spawn("tick", 0, sh("echo first; sleep 30"))
+	if _, err := m.Spawn("tick", 0, sh("echo first; sleep 30")); err != nil {
+		t.Fatal(err)
+	}
 	deadline := time.Now().Add(5 * time.Second)
 	for time.Now().Before(deadline) {
 		if j, _ := m.Get(1); strings.Contains(j.Output, "first") {
@@ -65,7 +67,9 @@ func TestKillAndErrors(t *testing.T) {
 	m := jobs.New()
 	defer m.Close()
 	tl := New(m)
-	m.Spawn("sleep", 0, sh("sleep 30"))
+	if _, err := m.Spawn("sleep", 0, sh("sleep 30")); err != nil {
+		t.Fatal(err)
+	}
 	if res := run(t, tl, map[string]any{"action": "kill", "id": "#1"}); res.IsError {
 		t.Fatalf("kill: %+v", res)
 	}

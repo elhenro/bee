@@ -29,8 +29,10 @@ type AgentView struct {
 	starting bool
 }
 
-type AttachSessionMsg struct{ ID string }
-type CloseAgentViewMsg struct{}
+type (
+	AttachSessionMsg  struct{ ID string }
+	CloseAgentViewMsg struct{}
+)
 
 // agentTickMsg asks the open view to refresh.
 type agentTickMsg struct{ gen int }

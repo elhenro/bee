@@ -22,11 +22,11 @@ func acquireSessionLock(id string) (*sessionLock, error) {
 	if err != nil {
 		return nil, err
 	}
-	if err := os.MkdirAll(d, 0o755); err != nil {
+	if err := os.MkdirAll(d, 0o750); err != nil {
 		return nil, err
 	}
 	p := lockPath(d, id)
-	f, err := os.OpenFile(p, os.O_CREATE|os.O_RDWR, 0o644)
+	f, err := os.OpenFile(p, os.O_CREATE|os.O_RDWR, 0o600) //nolint:gosec // path derived from bee session id under user home
 	if err != nil {
 		return nil, err
 	}
@@ -42,7 +42,7 @@ func acquireSessionLock(id string) (*sessionLock, error) {
 			// may have written its own pid.
 			_ = f.Truncate(0)
 			_, _ = f.Seek(0, 0)
-			fmt.Fprintf(f, "%d\n", os.Getpid())
+			_, _ = fmt.Fprintf(f, "%d\n", os.Getpid())
 			return &sessionLock{path: p, f: f}, nil
 		}
 		if time.Now().After(deadline) {

@@ -20,6 +20,7 @@ func responsesStream(t *testing.T, events ...string) []Event {
 	t.Helper()
 	body := "data: " + strings.Join(events, "\ndata: ") + "\n"
 	p := &ChatGPTProvider{cfg: ChatGPTConfig{Name: "p"}}
+	//nolint:bodyclose // streamLoop closes the response body
 	return collectEvents(func(out chan<- Event) { p.streamLoop(context.Background(), sseResp(body), out) })
 }
 
@@ -74,6 +75,7 @@ func TestChatGPT_NonStreamLoop(t *testing.T) {
 		`{"type":"function_call","call_id":"c1","name":"bash","arguments":"{\"a\":1}"}],` +
 		`"usage":{"input_tokens":3,"output_tokens":4}}`
 	p := &ChatGPTProvider{}
+	//nolint:bodyclose // nonStreamLoop closes the response body
 	evs := collectEvents(func(out chan<- Event) { p.nonStreamLoop(context.Background(), sseResp(body), out) })
 	if len(evs) != 3 || evs[0].Delta != "hi" || evs[1].ToolUse.ID != "c1" || evs[1].ToolUse.Input["a"] != float64(1) {
 		t.Fatalf("events = %+v", evs)
@@ -81,6 +83,7 @@ func TestChatGPT_NonStreamLoop(t *testing.T) {
 	if evs[2].Type != EventDone || evs[2].StopReason != "completed" || evs[2].Usage.InputTokens != 3 {
 		t.Errorf("done = %+v", evs[2])
 	}
+	//nolint:bodyclose // nonStreamLoop closes the response body
 	if evs := collectEvents(func(out chan<- Event) { p.nonStreamLoop(context.Background(), sseResp("not json"), out) }); len(evs) != 1 || evs[0].Type != EventError {
 		t.Errorf("bad body events = %+v", evs)
 	}

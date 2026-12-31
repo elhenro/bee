@@ -66,7 +66,7 @@ func BenchmarkRenderThinkingPartial(b *testing.B) {
 			r := NewStreamRenderer(DefaultStyles(), 120)
 			r.SetShowThoughts(true)
 			b.ReportAllocs()
-			for i := 0; i < b.N; i++ {
+			for range b.N {
 				if cold {
 					r.live = liveCache{}
 				}

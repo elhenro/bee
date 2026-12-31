@@ -125,7 +125,7 @@ func writeSpill(spillDir, toolName, body string) string {
 	if spillDir == "" {
 		return ""
 	}
-	if err := os.MkdirAll(spillDir, 0o755); err != nil {
+	if err := os.MkdirAll(spillDir, 0o750); err != nil {
 		fmt.Fprintf(os.Stderr, "bee: spill mkdir %s failed: %v\n", spillDir, err)
 		return ""
 	}
@@ -134,7 +134,7 @@ func writeSpill(spillDir, toolName, body string) string {
 	short := strings.ReplaceAll(uuid.NewString(), "-", "")[:8]
 	name := fmt.Sprintf("%s-%s-%s.txt", ts, safeToolName(toolName), short)
 	path := filepath.Join(spillDir, name)
-	if err := os.WriteFile(path, []byte(body), 0o644); err != nil {
+	if err := os.WriteFile(path, []byte(body), 0o600); err != nil {
 		fmt.Fprintf(os.Stderr, "bee: spill write %s failed: %v\n", path, err)
 		return ""
 	}

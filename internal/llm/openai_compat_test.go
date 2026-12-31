@@ -61,7 +61,7 @@ func TestOpenAICompat_NonStreamingHappyPath(t *testing.T) {
 			t.Errorf("body missing model: %s", body)
 		}
 		w.Header().Set("Content-Type", "application/json")
-		fmt.Fprint(w, `{
+		_, _ = fmt.Fprint(w, `{
 			"choices":[{
 				"message":{"content":"hello world","tool_calls":[]},
 				"finish_reason":"stop"
@@ -109,7 +109,7 @@ func TestOpenAICompat_StreamingWithToolCall(t *testing.T) {
 		w.Header().Set("Content-Type", "text/event-stream")
 		flusher, _ := w.(http.Flusher)
 		for _, c := range chunks {
-			fmt.Fprint(w, c+"\n\n")
+			_, _ = fmt.Fprint(w, c+"\n\n")
 			if flusher != nil {
 				flusher.Flush()
 			}
@@ -167,7 +167,7 @@ func TestOpenAICompat_InBandStreamError(t *testing.T) {
 		w.Header().Set("Content-Type", "text/event-stream")
 		flusher, _ := w.(http.Flusher)
 		for _, c := range chunks {
-			fmt.Fprint(w, c+"\n\n")
+			_, _ = fmt.Fprint(w, c+"\n\n")
 			if flusher != nil {
 				flusher.Flush()
 			}
@@ -199,7 +199,7 @@ func TestOpenAICompat_ContextCancelMidStream(t *testing.T) {
 	p, _ := newTestProvider(t, func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/event-stream")
 		flusher, _ := w.(http.Flusher)
-		fmt.Fprint(w, `data: {"id":"a","choices":[{"index":0,"delta":{"content":"x"}}]}`+"\n\n")
+		_, _ = fmt.Fprint(w, `data: {"id":"a","choices":[{"index":0,"delta":{"content":"x"}}]}`+"\n\n")
 		if flusher != nil {
 			flusher.Flush()
 		}
@@ -259,7 +259,7 @@ func TestOpenAICompat_HTTPErrors(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			p, _ := newTestProvider(t, func(w http.ResponseWriter, r *http.Request) {
 				w.WriteHeader(tc.status)
-				fmt.Fprint(w, tc.body)
+				_, _ = fmt.Fprint(w, tc.body)
 			})
 			_, err := p.Stream(context.Background(), Request{Model: "m"})
 			if err == nil {
@@ -299,7 +299,7 @@ func TestOpenAICompat_ReasoningEffort(t *testing.T) {
 			p, _ := newTestProvider(t, func(w http.ResponseWriter, r *http.Request) {
 				b, _ := io.ReadAll(r.Body)
 				body = string(b)
-				fmt.Fprint(w, `{"choices":[{"message":{"content":""},"finish_reason":"stop"}]}`)
+				_, _ = fmt.Fprint(w, `{"choices":[{"message":{"content":""},"finish_reason":"stop"}]}`)
 			})
 			// gpt-5 is in the SupportsThinking set, so the field is emitted.
 			ch, err := p.Stream(context.Background(), Request{Model: "gpt-5", Thinking: tc.level})
@@ -516,7 +516,7 @@ func TestOpenAICompat_ReasoningEffortOmittedForNonThinkingModel(t *testing.T) {
 		p, _ := newTestProvider(t, func(w http.ResponseWriter, r *http.Request) {
 			b, _ := io.ReadAll(r.Body)
 			body = string(b)
-			fmt.Fprint(w, `{"choices":[{"message":{"content":""},"finish_reason":"stop"}]}`)
+			_, _ = fmt.Fprint(w, `{"choices":[{"message":{"content":""},"finish_reason":"stop"}]}`)
 		})
 		ch, err := p.Stream(context.Background(), Request{Model: model, Thinking: ThinkingMedium})
 		if err != nil {

@@ -20,7 +20,7 @@ import (
 // the load-bearing part.
 func formatSchemaError(spec llm.ToolSpec, props map[string]any, required []string, problems []string) string {
 	var b strings.Builder
-	b.WriteString(fmt.Sprintf("tool args invalid for %q: %s.\n", spec.Name, strings.Join(problems, "; ")))
+	fmt.Fprintf(&b, "tool args invalid for %q: %s.\n", spec.Name, strings.Join(problems, "; "))
 	b.WriteString("accepted args: ")
 	b.WriteString(renderArgList(props, required))
 	b.WriteString("\nexample: ")

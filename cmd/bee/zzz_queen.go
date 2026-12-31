@@ -67,7 +67,7 @@ func runZzzQueen(parentCtx context.Context, cancelAll context.CancelFunc, n int,
 		runners = append(runners, zzz.NewLoopRunner(eng))
 	}
 	if c, ok := app.(*approval.Cache); ok {
-		defer c.Flush()
+		defer func() { _ = c.Flush() }()
 	}
 	if len(runs) == 0 {
 		exitf(1, "zzz: queen could not start any workers")

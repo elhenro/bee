@@ -29,14 +29,14 @@ func InboxAppend(sessionID, text string) error {
 	if err != nil {
 		return err
 	}
-	if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+	if err := os.MkdirAll(filepath.Dir(p), 0o750); err != nil {
 		return err
 	}
-	f, err := os.OpenFile(p, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o644)
+	f, err := os.OpenFile(p, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o600) //nolint:gosec // path derived from bee session id under user home
 	if err != nil {
 		return err
 	}
-	defer f.Close()
+	defer func() { _ = f.Close() }()
 	line, err := json.Marshal(Inbox{Text: text, CreatedAt: time.Now().UTC()})
 	if err != nil {
 		return err
@@ -53,14 +53,14 @@ func InboxDrain(sessionID string, cursor int64) ([]Inbox, int64, error) {
 	if err != nil {
 		return nil, cursor, err
 	}
-	f, err := os.Open(p)
+	f, err := os.Open(p) //nolint:gosec // path derived from bee session id under user home
 	if err != nil {
 		if errors.Is(err, os.ErrNotExist) {
 			return nil, cursor, nil
 		}
 		return nil, cursor, err
 	}
-	defer f.Close()
+	defer func() { _ = f.Close() }()
 	if _, err := f.Seek(cursor, io.SeekStart); err != nil {
 		return nil, cursor, err
 	}

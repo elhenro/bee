@@ -47,7 +47,7 @@ func (t *Tool) Spec() llm.ToolSpec { return t.inner.Spec() }
 
 func (t *Tool) Run(ctx context.Context, input map[string]any) (tools.Result, error) {
 	if err := safety.CheckShellCommand(t.command); err != nil {
-		return tools.Result{Content: err.Error(), IsError: true}, nil
+		return tools.Result{Content: err.Error(), IsError: true}, nil //nolint:nilerr // tool errors are returned in Result, not as Go errors
 	}
 	// exec-skills and crystallized waggles are procedure memory meant to re-run
 	// unattended: this path bypasses the interactive approval gate, so a command

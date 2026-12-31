@@ -28,7 +28,7 @@ func SaveToken(dir, provider string, tok *Token) error {
 		return errors.New("nil token")
 	}
 	p := filepath.Join(dir, provider+".json")
-	b, err := json.MarshalIndent(tok, "", "  ")
+	b, err := json.MarshalIndent(tok, "", "  ") //nolint:gosec // token file is intentionally persisted as JSON
 	if err != nil {
 		return err
 	}
@@ -38,7 +38,7 @@ func SaveToken(dir, provider string, tok *Token) error {
 // LoadToken reads a previously saved token. Returns (nil, nil) if absent.
 func LoadToken(dir, provider string) (*Token, error) {
 	p := filepath.Join(dir, provider+".json")
-	b, err := os.ReadFile(p)
+	b, err := os.ReadFile(p) //nolint:gosec // path under bee home auth dir
 	if err != nil {
 		if errors.Is(err, os.ErrNotExist) {
 			return nil, nil

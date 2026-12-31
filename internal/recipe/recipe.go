@@ -86,6 +86,7 @@ func Run(ctx context.Context, h Host, s skills.Skill, opt Options) (Result, erro
 		res.Steps = append(res.Steps, StepResult{ID: st.ID, Kind: st.Kind, Output: out, Failed: failed})
 		res.Output = out
 		if ctx.Err() != nil {
+			//nolint:nilerr // cancellation is recorded in the recipe result
 			return finish(res, StatusFailed, ctx.Err().Error()), nil
 		}
 		route, reason := st.Next, ""
@@ -183,7 +184,7 @@ func finish(res Result, st Status, reason string) Result {
 
 func logf(w io.Writer, format string, args ...any) {
 	if w != nil {
-		fmt.Fprintf(w, format+"\n", args...)
+		_, _ = fmt.Fprintf(w, format+"\n", args...)
 	}
 }
 

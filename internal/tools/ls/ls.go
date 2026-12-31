@@ -60,7 +60,7 @@ func (t *Tool) Run(ctx context.Context, in map[string]any) (tools.Result, error)
 
 	entries, err := os.ReadDir(abs)
 	if err != nil {
-		return tools.Result{Content: err.Error(), IsError: true}, nil
+		return tools.Result{Content: err.Error(), IsError: true}, nil //nolint:nilerr // tool errors are returned in Result, not as Go errors
 	}
 	sort.Slice(entries, func(i, j int) bool { return entries[i].Name() < entries[j].Name() })
 

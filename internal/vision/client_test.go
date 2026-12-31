@@ -17,7 +17,7 @@ func TestDescribe_OpenAI(t *testing.T) {
 		gotAuth = r.Header.Get("Authorization")
 		b, _ := io.ReadAll(r.Body)
 		gotBody = string(b)
-		json.NewEncoder(w).Encode(map[string]any{
+		_ = json.NewEncoder(w).Encode(map[string]any{
 			"choices": []map[string]any{{"message": map[string]string{"content": "a red button"}}},
 		})
 	}))
@@ -46,7 +46,7 @@ func TestDescribe_Ollama(t *testing.T) {
 	var gotPath string
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		gotPath = r.URL.Path
-		json.NewEncoder(w).Encode(map[string]string{"response": "a login form"})
+		_ = json.NewEncoder(w).Encode(map[string]string{"response": "a login form"})
 	}))
 	defer srv.Close()
 

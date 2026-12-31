@@ -8,7 +8,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/goccy/go-yaml"
+	fmparse "github.com/elhenro/bee/internal/frontmatter"
 )
 
 // frontmatter is the raw YAML shape on disk. Kind-specific fields are
@@ -25,6 +25,7 @@ type frontmatter struct {
 
 // ParseFile reads a *.md skill file and returns a validated Skill.
 func ParseFile(path string) (Skill, error) {
+	//nolint:gosec // skill path is resolved and validated by the caller
 	raw, err := os.ReadFile(path)
 	if err != nil {
 		return Skill{}, fmt.Errorf("read %s: %w", path, err)
@@ -39,7 +40,7 @@ func Parse(path string, raw []byte) (Skill, error) {
 		return Skill{}, fmt.Errorf("%s: %w", path, err)
 	}
 	var meta frontmatter
-	if err := yaml.Unmarshal(fm, &meta); err != nil {
+	if err := fmparse.Unmarshal(fm, &meta); err != nil {
 		return Skill{}, fmt.Errorf("%s: yaml: %w", path, err)
 	}
 

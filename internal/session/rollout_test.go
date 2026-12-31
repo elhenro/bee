@@ -106,7 +106,7 @@ func TestRollout_ReadVisibleBeforeClose(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Open: %v", err)
 	}
-	defer r.Close()
+	defer func() { _ = r.Close() }()
 	ctx := context.Background()
 	for i, m := range []types.Message{
 		mkMsg("a", "", types.RoleUser, "1"),
@@ -159,7 +159,9 @@ func TestRollout_ReopenAppends(t *testing.T) {
 	if err := r1.Append(context.Background(), mkMsg("a", "", types.RoleUser, "1")); err != nil {
 		t.Fatal(err)
 	}
-	r1.Close()
+	if err := r1.Close(); err != nil {
+		t.Fatal(err)
+	}
 
 	r2, err := Open(sid)
 	if err != nil {
@@ -168,7 +170,9 @@ func TestRollout_ReopenAppends(t *testing.T) {
 	if err := r2.Append(context.Background(), mkMsg("b", "a", types.RoleAssistant, "2")); err != nil {
 		t.Fatal(err)
 	}
-	r2.Close()
+	if err := r2.Close(); err != nil {
+		t.Fatal(err)
+	}
 
 	msgs, err := Read(sid)
 	if err != nil {
@@ -223,7 +227,7 @@ func TestRollout_AppendDoesNotBlockOnSync(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer r.Close()
+	defer func() { _ = r.Close() }()
 	ctx := context.Background()
 	start := time.Now()
 	for range 64 {

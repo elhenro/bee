@@ -2,11 +2,12 @@ package tui
 
 import (
 	"fmt"
-	"github.com/charmbracelet/lipgloss"
 	"path/filepath"
 	"runtime"
 	"strings"
 	"testing"
+
+	"github.com/charmbracelet/lipgloss"
 
 	"github.com/charmbracelet/x/ansi"
 
@@ -28,67 +29,15 @@ func absPath(parts ...string) string {
 // RenderMessage are stripped along with the usual color CSIs.
 func stripANSI(s string) string { return ansi.Strip(s) }
 
-func TestParseLoaderStyle_NamedValues(t *testing.T) {
-	cases := map[string]LoaderStyle{
-		"":          LoaderStyleDefault,
-		"default":   LoaderStyleDefault,
-		"swarm":     LoaderStyleSwarm,
-		"bee":       LoaderStyleSwarm,
-		"pulse":     LoaderStylePulse,
-		"wave":      LoaderStyleWave,
-		"comb":      LoaderStyleWave, // legacy alias
-		"comet":     LoaderStyleComet,
-		"hex":       LoaderStyleHex,
-		"ripple":    LoaderStyleRipple,
-		"rain":      LoaderStyleRain,
-		"drip":      LoaderStyleRain, // legacy alias
-		"honey":     LoaderStyleRain,
-		"orbit":     LoaderStyleOrbit,
-		"dance":     LoaderStyleOrbit, // legacy alias
-		"waggle":    LoaderStyleOrbit,
-		"breath":    LoaderStyleBreath,
-		"stars":     LoaderStyleStars,
-		"cosmic":    LoaderStyleStars,
-		"forage":    LoaderStyleForage,
-		"hive":      LoaderStyleForage,
-		"figure8":   LoaderStyleFigure8,
-		"fig8":      LoaderStyleFigure8,
-		"vortex":    LoaderStyleVortex,
-		"tornado":   LoaderStyleVortex,
-		"gust":      LoaderStyleGust,
-		"wind":      LoaderStyleGust,
-		"scatter":   LoaderStyleScatter,
-		"alarm":     LoaderStyleScatter,
-		"flock":     LoaderStyleFlock,
-		"boids":     LoaderStyleFlock,
-		"dna":       LoaderStyleDNA,
-		"helix":     LoaderStyleDNA,
-		"matrix":    LoaderStyleMatrix,
-		"cascade":   LoaderStyleMatrix,
-		"heartbeat": LoaderStyleHeartbeat,
-		"ekg":       LoaderStyleHeartbeat,
-		"lightning": LoaderStyleLightning,
-		"bolt":      LoaderStyleLightning,
-		"snake":     LoaderStyleSnake,
-		"chase":     LoaderStyleSnake,
-		"fireworks": LoaderStyleFireworks,
-		"burst":     LoaderStyleFireworks,
-		"drunk":     LoaderStyleDrunk,
-		"tipsy":     LoaderStyleDrunk,
-		"jar":       LoaderStyleJar,
-		"trapped":   LoaderStyleJar,
-		"conga":     LoaderStyleConga,
-		"party":     LoaderStyleConga,
-		"queen":     LoaderStyleQueen,
-		"royal":     LoaderStyleQueen,
-		"drip2":     LoaderStyleDrip,
-		"droplet":   LoaderStyleDrip,
-		"marathon":  LoaderStyleMarathon,
-		"race":      LoaderStyleMarathon,
+func TestParseLoaderStyle_DefaultAndBee(t *testing.T) {
+	for _, in := range []string{"", "default", "spinner", "auto"} {
+		if got := ParseLoaderStyle(in); got != LoaderStyleDefault {
+			t.Errorf("ParseLoaderStyle(%q) = %v, want default", in, got)
+		}
 	}
-	for in, want := range cases {
-		if got := ParseLoaderStyle(in); got != want {
-			t.Errorf("ParseLoaderStyle(%q) = %v want %v", in, got, want)
+	for _, in := range []string{"bee", "strip", "phased", "swarm", "wave", "rain", "dna", "random"} {
+		if got := ParseLoaderStyle(in); got != LoaderStyleBee {
+			t.Errorf("ParseLoaderStyle(%q) = %v, want bee", in, got)
 		}
 	}
 }
@@ -101,54 +50,15 @@ func TestParseLoaderStyle_UnknownFallsBackToDefault(t *testing.T) {
 	}
 }
 
-func TestParseLoaderStyle_RandomInRange(t *testing.T) {
-	// random picks one of the named painters — must be a known style, not
-	// out-of-bounds.
-	for range 40 {
-		s := ParseLoaderStyle("random")
-		if s < LoaderStylePulse || s > LoaderStyleWaggleRun {
-			t.Errorf("ParseLoaderStyle(random) out of named range: %v", s)
-		}
-	}
-}
-
-func TestRenderLoader_VariantsHaveDistinctOutput(t *testing.T) {
-	styles := DefaultStyles()
-	r := NewStreamRenderer(styles, 80)
-
-	r.SetLoaderStyle(LoaderStyleSwarm)
-	swarm := stripANSI(r.renderLoader(5))
-	r.SetLoaderStyle(LoaderStyleWave)
-	wave := stripANSI(r.renderLoader(5))
-	r.SetLoaderStyle(LoaderStyleComet)
-	comet := stripANSI(r.renderLoader(5))
-	r.SetLoaderStyle(LoaderStyleRain)
-	rain := stripANSI(r.renderLoader(5))
-	r.SetLoaderStyle(LoaderStyleWaggleRun)
-	run := stripANSI(r.renderLoader(5))
-
-	out := []string{swarm, wave, comet, rain, run}
-	for i := range out {
-		for j := i + 1; j < len(out); j++ {
-			if out[i] == out[j] {
-				t.Errorf("variants %d and %d produced identical output: %q", i, j, out[i])
-			}
-		}
-	}
-}
-
 func TestRenderCompacting_NonEmpty(t *testing.T) {
 	r := NewStreamRenderer(DefaultStyles(), 80)
-	// frame 0: bar starts unfolded — output should be non-empty and
-	// contain at least the lead bee glyph.
 	got0 := stripANSI(r.RenderCompacting(0))
 	if !strings.Contains(got0, "⬢") {
 		t.Fatalf("frame 0 should contain lead glyph, got %q", got0)
 	}
-	// mid-cycle: braille canvas should have visible pixels (non-blank).
-	gotMid := stripANSI(r.RenderCompacting(20))
+	gotMid := stripANSI(r.RenderCompacting(6))
 	if got0 == gotMid {
-		t.Errorf("frames 0 and 20 produced identical output — animation stuck?")
+		t.Errorf("frames 0 and 6 produced identical output — animation stuck?")
 	}
 }
 
@@ -246,7 +156,7 @@ func TestRenderMessage_PairedCallAndOutput(t *testing.T) {
 	if iCall1 < 0 || iOut1 < 0 || iCall2 < 0 || iOut2 < 0 {
 		t.Fatalf("missing a call/output token in %q", out)
 	}
-	if !(iCall1 < iOut1 && iOut1 < iCall2 && iCall2 < iOut2) {
+	if iCall1 >= iOut1 || iOut1 >= iCall2 || iCall2 >= iOut2 {
 		t.Fatalf("expected interleaved call→output→call→output, got order %d/%d/%d/%d in %q", iCall1, iOut1, iCall2, iOut2, out)
 	}
 }
@@ -533,7 +443,7 @@ func TestRenderStreaming_EmptyShowsPlaceholder(t *testing.T) {
 	// empty partial → loader animation row. swarm phase-0 emits braille
 	// glyphs; no leading ⬢ since the animation alone signals activity.
 	r := NewStreamRenderer(DefaultStyles(), 80)
-	r.SetLoaderStyle(LoaderStyleSwarm)
+	r.SetLoaderStyle(LoaderStyleBee)
 	out := stripANSI(r.RenderStreaming("", 0))
 	if strings.TrimSpace(out) == "" {
 		t.Fatalf("expected non-empty loader row: %q", out)
@@ -860,37 +770,20 @@ func TestRenderLoader_CyclesAndDoesNotPanic(t *testing.T) {
 	// pin swarm so phase transitions (frames 80, 240, …) bring in fresh
 	// frame sets; non-swarm styles cycle a single small set.
 	r := NewStreamRenderer(DefaultStyles(), 80)
-	r.SetLoaderStyle(LoaderStyleSwarm)
+	r.SetLoaderStyle(LoaderStyleBee)
 	seen := map[string]bool{}
 	for f := range 300 {
-		seen[stripANSI(r.RenderStreaming("", f))] = true
+		out := stripANSI(r.RenderStreaming("", f))
+		if !strings.HasPrefix(out, "\n") {
+			t.Errorf("frame %d: missing leading newline above loader", f)
+		}
+		seen[out] = true
 	}
-	if len(seen) < 4 {
+	if len(seen) < 2 {
 		t.Fatalf("loader animation too static: only %d distinct frames", len(seen))
 	}
 	// negative frames must not panic (modulus math defensive).
 	_ = r.RenderStreaming("", -5)
-}
-
-// sweep every named painter across a frame range. checks no panics, each
-// produces ≥2 distinct frames (i.e. actually animates), and output has a
-// leading newline (gap above loader).
-func TestRenderLoader_AllNamedPaintersAnimate(t *testing.T) {
-	r := NewStreamRenderer(DefaultStyles(), 80)
-	for style := LoaderStylePulse; style <= LoaderStyleMarathon; style++ {
-		r.SetLoaderStyle(style)
-		seen := map[string]bool{}
-		for f := range 120 {
-			out := stripANSI(r.RenderStreaming("", f))
-			if !strings.HasPrefix(out, "\n") {
-				t.Errorf("style %d frame %d: missing leading newline above loader", style, f)
-			}
-			seen[out] = true
-		}
-		if len(seen) < 2 {
-			t.Errorf("style %d animation too static across 120 frames: %d distinct", style, len(seen))
-		}
-	}
 }
 
 // live prose opens with one blank row (the paragraph gap before the marker) in
@@ -907,23 +800,6 @@ func TestRenderStreaming_PartialLeadingGap(t *testing.T) {
 	r.SetCompact(true)
 	if out := stripANSI(r.RenderStreaming("hello", 0)); strings.HasPrefix(out, "\n") {
 		t.Fatalf("compact partial should not start with a blank row: %q", out)
-	}
-}
-
-// a pinned braille loader keeps its animated caret so in-stream pauses (model
-// reasoning, slow deltas) still visibly signal liveness. The default loader
-// moves that signal to the busy row, so the text itself must not change per
-// frame (and can therefore cache).
-func TestRenderStreaming_PartialCaretAnimatesAcrossFrames(t *testing.T) {
-	r := NewStreamRenderer(DefaultStyles(), 80)
-	r.SetLoaderStyle(LoaderStyleSwarm)
-	seen := map[string]bool{}
-	for f := range 10 {
-		out := stripANSI(r.RenderStreaming("hello", f))
-		seen[out] = true
-	}
-	if len(seen) < 5 {
-		t.Fatalf("expected caret to cycle across frames, got %d unique renders: %v", len(seen), seen)
 	}
 }
 

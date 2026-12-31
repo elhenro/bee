@@ -137,7 +137,8 @@ func TestBuildTranscript_IncludesToolEvidence(t *testing.T) {
 		{Role: types.RoleAssistant, Content: []types.ContentBlock{
 			{Type: types.BlockText, Text: "creating it"},
 			{Type: types.BlockToolUse, Use: &types.ToolUse{
-				Name: "write", Input: map[string]any{"path": "hello.txt", "content": "hello bee"}}},
+				Name: "write", Input: map[string]any{"path": "hello.txt", "content": "hello bee"},
+			}},
 		}},
 		{Role: types.RoleTool, Content: []types.ContentBlock{
 			{Type: types.BlockToolResult, Result: &types.ToolResult{Content: "wrote 9 bytes to hello.txt"}},

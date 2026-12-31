@@ -50,8 +50,10 @@ func TestClaudeUsageMergesCacheFromMessageDelta(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		sseWrite(w,
 			map[string]any{"type": "message_start", "message": map[string]any{"usage": map[string]any{"input_tokens": 5, "output_tokens": 1}}},
-			map[string]any{"type": "message_delta", "delta": map[string]any{"stop_reason": "end_turn"},
-				"usage": map[string]any{"input_tokens": 5, "output_tokens": 9, "cache_read_input_tokens": 40, "cache_creation_input_tokens": 10}},
+			map[string]any{
+				"type": "message_delta", "delta": map[string]any{"stop_reason": "end_turn"},
+				"usage": map[string]any{"input_tokens": 5, "output_tokens": 9, "cache_read_input_tokens": 40, "cache_creation_input_tokens": 10},
+			},
 		)
 	}))
 	defer srv.Close()

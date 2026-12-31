@@ -47,7 +47,7 @@ func writeFinalMessage(sandbox string, msgs []types.Message) {
 			text = strings.Join(parts, "\n") // keep last assistant turn only
 		}
 	}
-	_ = os.WriteFile(filepath.Join(sandbox, FinalMessageFile), []byte(text), 0o644)
+	_ = os.WriteFile(filepath.Join(sandbox, FinalMessageFile), []byte(text), 0o600)
 }
 
 // AttachHoldout runs the held-out task slice with the same options and folds its

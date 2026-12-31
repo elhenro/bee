@@ -14,13 +14,11 @@ import (
 func TestWriteRoundTrip(t *testing.T) {
 	dir := t.TempDir()
 	r := Record{
-		Entry: Entry{
-			Name:        "test-user-role",
-			Description: "test user is a Go dev",
-			Tags:        []string{"personal", "identity"},
-			Priority:    4,
-		},
-		Body: "Body line one.\nLine two.",
+		Name:        "test-user-role",
+		Description: "test user is a Go dev",
+		Tags:        []string{"personal", "identity"},
+		Priority:    4,
+		Body:        "Body line one.\nLine two.",
 	}
 	path, err := WriteRecord(dir, r)
 	if err != nil {
@@ -64,11 +62,11 @@ func TestWriteRoundTrip(t *testing.T) {
 func TestWriteValidates(t *testing.T) {
 	dir := t.TempDir()
 	cases := []Record{
-		{Entry: Entry{Name: "", Description: "d"}},
-		{Entry: Entry{Name: "ok", Description: ""}},
-		{Entry: Entry{Name: "bad name", Description: "d"}},
-		{Entry: Entry{Name: "ok", Description: "d", Priority: 6}},
-		{Entry: Entry{Name: "ok", Description: "d", Tags: []string{"BadCase"}}},
+		{Name: "", Description: "d"},
+		{Name: "ok", Description: ""},
+		{Name: "bad name", Description: "d"},
+		{Name: "ok", Description: "d", Priority: 6},
+		{Name: "ok", Description: "d", Tags: []string{"BadCase"}},
 	}
 	for i, r := range cases {
 		if _, err := WriteRecord(dir, r); err == nil {
@@ -84,8 +82,8 @@ func TestWriteRejectsLeadingDot(t *testing.T) {
 	cases := []string{".gitconfig", ".env", ".hidden"}
 	for _, name := range cases {
 		_, err := WriteRecord(dir, Record{
-			Entry: Entry{Name: name, Description: "d"},
-			Body:  "body",
+			Name: name, Description: "d",
+			Body: "body",
 		})
 		if err == nil {
 			t.Errorf("name %q: want error, got nil", name)
@@ -100,14 +98,12 @@ func TestWriteWithExpiresRFC3339(t *testing.T) {
 	dir := t.TempDir()
 	exp := time.Date(2030, 6, 1, 12, 0, 0, 0, time.UTC)
 	_, err := WriteRecord(dir, Record{
-		Entry: Entry{
-			Name:        "future",
-			Description: "expires in 2030",
-			Tags:        []string{"misc"},
-			Priority:    3,
-			ExpiresAt:   exp,
-		},
-		Body: "x",
+		Name:        "future",
+		Description: "expires in 2030",
+		Tags:        []string{"misc"},
+		Priority:    3,
+		ExpiresAt:   exp,
+		Body:        "x",
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -122,13 +118,11 @@ func TestRebuildIndexTable(t *testing.T) {
 	dir := t.TempDir()
 	must := func(name, desc string, prio int, tags ...string) {
 		_, err := WriteRecord(dir, Record{
-			Entry: Entry{
-				Name:        name,
-				Description: desc,
-				Tags:        tags,
-				Priority:    prio,
-			},
-			Body: "body",
+			Name:        name,
+			Description: desc,
+			Tags:        tags,
+			Priority:    prio,
+			Body:        "body",
 		})
 		if err != nil {
 			t.Fatal(err)
@@ -167,8 +161,8 @@ func TestConcurrentWritesAndScans(t *testing.T) {
 			for j := range 3 {
 				name := fmt.Sprintf("rec-%d-%d", idx, j)
 				_, err := WriteRecord(dir, Record{
-					Entry: Entry{Name: name, Description: "d", Tags: []string{"misc"}, Priority: 3},
-					Body:  "body",
+					Name: name, Description: "d", Tags: []string{"misc"}, Priority: 3,
+					Body: "body",
 				})
 				if err != nil {
 					t.Errorf("write %s: %v", name, err)

@@ -66,7 +66,7 @@ func runSwarm(args []string) {
 	if err != nil {
 		exitf(1, "bee swarm: planner session: %v", err)
 	}
-	defer plannerSess.Close()
+	defer func() { _ = plannerSess.Close() }()
 
 	// triage: a cheap one-token classifier decides if the task is small/clear
 	// enough to skip the full hive. On "simple" we run a single streaming turn
@@ -111,7 +111,7 @@ func runSwarm(args []string) {
 			}
 			cleanupWorktrees("swarm", worktrees, kept)
 		}()
-		for i := 0; i < *nWorkers; i++ {
+		for i := range *nWorkers {
 			workerCwd := cwd
 			workerReg := plannerReg
 			if *isolated {
@@ -190,27 +190,27 @@ func newEngine(prov llm.Provider, reg *tools.Registry, skillReg *skills.Registry
 
 func printQueenResult(w io.Writer, r hivepkg.QueenResult) {
 	if len(r.Plan) > 0 {
-		fmt.Fprintln(w, "## Plan")
+		_, _ = fmt.Fprintln(w, "## Plan")
 		for i, p := range r.Plan {
-			fmt.Fprintf(w, "%d. [%s] %s\n", i+1, p.Role, p.Task)
+			_, _ = fmt.Fprintf(w, "%d. [%s] %s\n", i+1, p.Role, p.Task)
 		}
-		fmt.Fprintln(w)
+		_, _ = fmt.Fprintln(w)
 	}
 	if len(r.WorkerResults) > 0 {
-		fmt.Fprintln(w, "## Worker results")
+		_, _ = fmt.Fprintln(w, "## Worker results")
 		for i, wr := range r.WorkerResults {
-			fmt.Fprintf(w, "### Worker %d — %s\n", i+1, wr.Task)
+			_, _ = fmt.Fprintf(w, "### Worker %d — %s\n", i+1, wr.Task)
 			if wr.Err != nil {
-				fmt.Fprintf(w, "error: %v\n\n", wr.Err)
+				_, _ = fmt.Fprintf(w, "error: %v\n\n", wr.Err)
 				continue
 			}
-			fmt.Fprintln(w, wr.Final)
-			fmt.Fprintln(w)
+			_, _ = fmt.Fprintln(w, wr.Final)
+			_, _ = fmt.Fprintln(w)
 		}
 	}
 	if r.Final != "" {
-		fmt.Fprintln(w, "## Synthesis")
-		fmt.Fprintln(w, r.Final)
+		_, _ = fmt.Fprintln(w, "## Synthesis")
+		_, _ = fmt.Fprintln(w, r.Final)
 	}
 }
 
@@ -219,12 +219,12 @@ func printQueenResult(w io.Writer, r hivepkg.QueenResult) {
 // (jq, scripts) see the same fields whether the hive ran or not.
 func printTriageShortCircuit(w io.Writer, r loop.RunResult, err error) {
 	if err != nil {
-		fmt.Fprintf(w, "## Single turn (triage=simple)\nerror: %v\n", err)
+		_, _ = fmt.Fprintf(w, "## Single turn (triage=simple)\nerror: %v\n", err)
 		return
 	}
 	if r.FinalText != "" {
-		fmt.Fprintln(w, "## Single turn (triage=simple)")
-		fmt.Fprintln(w, r.FinalText)
+		_, _ = fmt.Fprintln(w, "## Single turn (triage=simple)")
+		_, _ = fmt.Fprintln(w, r.FinalText)
 	}
 }
 

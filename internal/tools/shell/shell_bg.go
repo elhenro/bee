@@ -46,7 +46,7 @@ func (t *Tool) runBackground(input map[string]any, cmdStr, displayCmd, note stri
 	shellBin, finalCmd := t.buildInvocation(cmdStr)
 
 	id, err := t.opts.Jobs.Spawn(displayCmd, timeout, func(ctx context.Context, out io.Writer) *exec.Cmd {
-		cmd := exec.CommandContext(ctx, shellBin, "-c", finalCmd)
+		cmd := exec.CommandContext(ctx, shellBin, "-c", finalCmd) //nolint:gosec // shell tool intentionally executes the requested command
 		cmd.Dir = cwd
 		cmd.Stdout = out
 		cmd.Stderr = out

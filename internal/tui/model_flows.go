@@ -5,38 +5,13 @@ import (
 	"github.com/elhenro/bee/internal/goal"
 )
 
-// introState is the startup animation state, embedded in Model.
+// introState is the startup banner state, embedded in Model.
 type introState struct {
-	// intro animation — plays above the input bar without blocking. Frames
-	// are built lazily on the first tick once width is known. introDone
-	// keeps the space reserved after the last frame so the live region
-	// doesn't shrink; renderIntro then draws a static "bee v<x>" placeholder.
-	// introDoneFrame drives the post-intro pulse (two bold-flashes on "bee");
-	// it ticks up until introPulseFrames then settles.
-	introActive    bool
-	introDone      bool
-	introStyle     IntroStyle
-	introFrames    []IntroFrame
-	introIdx       int
-	introDoneFrame int
-
 	// showBanner mirrors cfg.ShowBanner. Persisted via /settings; takes
-	// effect on the NEXT launch (intro plays once at startup).
+	// effect on the NEXT launch.
 	showBanner bool
-}
-
-// tutorialFlow is the first-run walkthrough state, embedded in Model.
-type tutorialFlow struct {
-	// tutorial drives the first-run interactive walkthrough — a faked,
-	// LLM-free session that teaches input, tool calls, roles, and slash
-	// commands. Zero value = inactive. Replayed via /tutorial.
-	tutorial tutorialState
-	// tutorialPending defers the welcome gate until the intro animation
-	// settles (set at startup when intro will play; consumed in onIntroTick).
-	tutorialPending bool
-	// tutorialRequested is the /tutorial sentinel Model.Update consumes to
-	// replay the walkthrough — mirror of loginRequested/settingsRequested.
-	tutorialRequested bool
+	// bannerDone is set once the banner has been pushed to scrollback.
+	bannerDone bool
 }
 
 // goalLoop is the /goal completion-condition loop state, embedded in Model.

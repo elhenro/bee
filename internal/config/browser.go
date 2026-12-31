@@ -2,7 +2,8 @@ package config
 
 // BrowserConfig gates and configures the native browser tools. Off by
 // default to keep the tool surface lean; flip via
-// config or the --browser flag.
+// config or the --browser flag. Browser support is compiled only with
+// -tags browser; default builds return an error from DetectChrome.
 type BrowserConfig struct {
 	Enabled    bool                `toml:"enabled"`
 	Headless   bool                `toml:"headless"`    // default false: headful so the user can watch

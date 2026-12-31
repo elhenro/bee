@@ -149,8 +149,9 @@ func insideDir(dir, path string) bool {
 
 func walkFuzzy(root string) []string {
 	var out []string
-	filepath.WalkDir(root, func(p string, d os.DirEntry, err error) error {
+	_ = filepath.WalkDir(root, func(p string, d os.DirEntry, err error) error {
 		if err != nil {
+			//nolint:nilerr // unreadable entries are skipped in this best-effort walk
 			return nil
 		}
 		if d.IsDir() {

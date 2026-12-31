@@ -127,7 +127,7 @@ func githubGet(ctx context.Context, repo, path string, out any) (int, error) {
 	if err != nil {
 		return 0, fmt.Errorf("github: %w", err)
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	if resp.StatusCode != http.StatusOK {
 		return resp.StatusCode, nil
 	}
@@ -189,7 +189,7 @@ func ApplyFor(ctx context.Context, repo, branch string) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	return exec.CommandContext(ctx, "sh", "-c", line).CombinedOutput()
+	return exec.CommandContext(ctx, "sh", "-c", line).CombinedOutput() //nolint:gosec // runs the generated install command
 }
 
 // InstallCommandFor returns the shell one-liner the user can paste outside bee

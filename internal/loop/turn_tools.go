@@ -202,6 +202,7 @@ func (e *Engine) runOne(ctx context.Context, u types.ToolUse) (types.ToolResult,
 	// and running so a tool never sees an arg it did not declare.
 	args := u.Args()
 	if err := tools.ValidateInput(t.Spec(), args); err != nil {
+		//nolint:nilerr // validation errors are surfaced to the model as a tool result
 		return types.ToolResult{UseID: u.ID, Content: err.Error(), IsError: true}, nil
 	}
 	// strip model-supplied internal-channel keys (underscore-prefixed) before

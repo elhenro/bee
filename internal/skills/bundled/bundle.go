@@ -42,6 +42,7 @@ const seededFile = ".bundled-seeded"
 
 func readSeeded(skillsDir string) map[string]bool {
 	seeded := map[string]bool{}
+	//nolint:gosec // path is rooted at the caller-provided skills directory
 	data, err := os.ReadFile(filepath.Join(skillsDir, seededFile))
 	if err != nil {
 		return seeded
@@ -58,7 +59,7 @@ func readSeeded(skillsDir string) map[string]bool {
 // exist and were never seeded before. Existing user files are left untouched,
 // deleted ones stay deleted. Returns the list of filenames actually written.
 func WriteDefaults(skillsDir string) ([]string, error) {
-	if err := os.MkdirAll(skillsDir, 0o755); err != nil {
+	if err := os.MkdirAll(skillsDir, 0o750); err != nil {
 		return nil, fmt.Errorf("mkdir %s: %w", skillsDir, err)
 	}
 	names, err := Files()
@@ -72,7 +73,7 @@ func WriteDefaults(skillsDir string) ([]string, error) {
 			return
 		}
 		keys := strings.Join(slices.Sorted(maps.Keys(seeded)), "\n")
-		_ = os.WriteFile(filepath.Join(skillsDir, seededFile), []byte(keys+"\n"), 0o644)
+		_ = os.WriteFile(filepath.Join(skillsDir, seededFile), []byte(keys+"\n"), 0o600)
 	}()
 	var written []string
 	for _, n := range names {
@@ -93,7 +94,7 @@ func WriteDefaults(skillsDir string) ([]string, error) {
 		if err != nil {
 			return written, fmt.Errorf("read embed %s: %w", n, err)
 		}
-		if err := os.WriteFile(dst, data, 0o644); err != nil {
+		if err := os.WriteFile(dst, data, 0o600); err != nil {
 			return written, fmt.Errorf("write %s: %w", dst, err)
 		}
 		seeded[n], changed = true, true

@@ -41,14 +41,12 @@ func (r *StreamRenderer) bullet(o toolOutcome) string {
 	}
 }
 
-// pendingBullet is the in-flight marker: the call bullet breathing between
-// honey and faint. Resolves into the static outcome glyph when the call
-// finishes.
+// pendingBullet is the in-flight marker: the call bullet in honey.
 func (r *StreamRenderer) pendingBullet() string {
 	if !r.showLoader {
 		return r.styles.Mark.Render(glyphTool)
 	}
-	return r.styles.Mark.Foreground(pulseColor(r.pendingFrame)).Render(glyphTool)
+	return r.styles.Mark.Foreground(accentHoney).Render(glyphTool)
 }
 
 // lead of a result's first row

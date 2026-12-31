@@ -32,7 +32,7 @@ func (o Options) logf(format string, args ...any) {
 		return
 	}
 	ts := time.Now().Format("15:04:05")
-	fmt.Fprintf(o.Progress, "[bench %s] "+format+"\n", append([]any{ts}, args...)...)
+	_, _ = fmt.Fprintf(o.Progress, "[bench %s] "+format+"\n", append([]any{ts}, args...)...)
 }
 
 // TaskResult is one task's full outcome. With Runs>1, Score/Dims are means
@@ -134,13 +134,13 @@ func runTaskOnce(ctx context.Context, t Task, opt Options, runIdx, taskNum, task
 		tr.Err = "mkdir sandbox: " + err.Error()
 		return tr
 	}
-	defer os.RemoveAll(sandbox)
+	defer func() { _ = os.RemoveAll(sandbox) }()
 	sessDir, err := os.MkdirTemp("", "bee-bench-sess-")
 	if err != nil {
 		tr.Err = "mkdir sessions: " + err.Error()
 		return tr
 	}
-	defer os.RemoveAll(sessDir)
+	defer func() { _ = os.RemoveAll(sessDir) }()
 
 	if t.Setup != "" {
 		if out, err := runShell(ctx, t.Setup, sandbox, opt.Timeout); err != nil {
@@ -154,7 +154,7 @@ func runTaskOnce(ctx context.Context, t Task, opt Options, runIdx, taskNum, task
 		tr.Err = "mkdir bee home: " + err.Error()
 		return tr
 	}
-	defer os.RemoveAll(beeHome)
+	defer func() { _ = os.RemoveAll(beeHome) }()
 
 	stderr, runErr := runBee(ctx, t, opt, sandbox, sessDir, beeHome)
 	stoppedClean := goalAchieved(stderr)
@@ -215,10 +215,10 @@ func saveRollout(sessDir, destDir, label, taskID string, runIdx int) error {
 	if err != nil {
 		return err
 	}
-	if err := os.MkdirAll(destDir, 0o755); err != nil {
+	if err := os.MkdirAll(destDir, 0o750); err != nil {
 		return err
 	}
-	data, err := os.ReadFile(src)
+	data, err := os.ReadFile(src) //nolint:gosec // session rollout path within the benchmark sandbox
 	if err != nil {
 		return err
 	}
@@ -226,7 +226,7 @@ func saveRollout(sessDir, destDir, label, taskID string, runIdx int) error {
 		label = "run"
 	}
 	name := fmt.Sprintf("%s__%s__r%d.jsonl", label, taskID, runIdx)
-	return os.WriteFile(filepath.Join(destDir, name), data, 0o644)
+	return os.WriteFile(filepath.Join(destDir, name), data, 0o600) //nolint:gosec // output path within the user-chosen bench output dir
 }
 
 // meanWallMillis averages per-task wall-clock across the suite. Per-task values

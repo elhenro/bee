@@ -1,12 +1,11 @@
 package loop
 
 import (
+	"context"
 	"net/http"
 	"net/http/httptest"
 	"testing"
 	"time"
-
-	"context"
 
 	"github.com/elhenro/bee/internal/config"
 	"github.com/elhenro/bee/internal/llm"

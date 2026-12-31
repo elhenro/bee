@@ -49,7 +49,7 @@ func SanitizeToolName(raw string) string {
 	s = bareDSMLRe.ReplaceAllString(s, "")
 	s = strings.TrimLeft(s, "\"' \t\r\n")
 	if end := strings.IndexFunc(s, func(r rune) bool {
-		return !(r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z' || r >= '0' && r <= '9' || r == '_' || r == '-')
+		return (r < 'a' || r > 'z') && (r < 'A' || r > 'Z') && (r < '0' || r > '9') && r != '_' && r != '-'
 	}); end >= 0 {
 		s = s[:end]
 	}

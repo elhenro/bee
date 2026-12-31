@@ -97,12 +97,12 @@ func (t *Tool) Run(ctx context.Context, in map[string]any) (tools.Result, error)
 	}
 	re, err := regexp.Compile(pat)
 	if err != nil {
-		return tools.Result{Content: "bad regex: " + err.Error(), IsError: true}, nil
+		return tools.Result{Content: "bad regex: " + err.Error(), IsError: true}, nil //nolint:nilerr // tool errors are returned in Result, not as Go errors
 	}
 	reqPath, _ := in["path"].(string)
 	root, err := tools.ResolveSearchRoot(t.root, reqPath)
 	if err != nil {
-		return tools.Result{Content: err.Error(), IsError: true}, nil
+		return tools.Result{Content: err.Error(), IsError: true}, nil //nolint:nilerr // tool errors are returned in Result, not as Go errors
 	}
 	glob, _ := in["glob"].(string)
 	ctxLines := min(max(tools.IntArg(in, "context", 0), 0), 5)
@@ -119,11 +119,11 @@ func (t *Tool) Run(ctx context.Context, in map[string]any) (tools.Result, error)
 		if t.root != "" && safety.CheckReadable(p) != nil {
 			return nil
 		}
-		f, err := os.Open(p)
+		f, err := os.Open(p) //nolint:gosec // grep reads user-selected workspace paths
 		if err != nil {
 			return nil
 		}
-		defer f.Close()
+		defer func() { _ = f.Close() }()
 		// Sniff first 8KB for NUL byte → treat as binary, skip. Stops grep
 		// walking compiled binaries (./bee), images, and other blob content
 		// whose "lines" are mostly control bytes — those wreck the TUI
@@ -160,7 +160,7 @@ func (t *Tool) Run(ctx context.Context, in map[string]any) (tools.Result, error)
 		return nil
 	})
 	if err != nil {
-		return tools.Result{Content: err.Error(), IsError: true}, nil
+		return tools.Result{Content: err.Error(), IsError: true}, nil //nolint:nilerr // tool errors are returned in Result, not as Go errors
 	}
 	return tools.LinesResult(out), nil
 }

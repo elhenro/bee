@@ -44,8 +44,8 @@ func TestAssembleSectionOrder(t *testing.T) {
 	}
 	skills := "calc: commit (prompt)"
 	recs := []knowledge.Record{{
-		Entry: knowledge.Entry{Name: "user-pref", Priority: 3, Modified: time.Now()},
-		Body:  "prefer pnpm",
+		Name: "user-pref", Priority: 3, Modified: time.Now(),
+		Body: "prefer pnpm",
 	}}
 
 	out := assemble(cfg, specs, skills, recs, nil)
@@ -69,7 +69,7 @@ func TestAssembleSectionOrder(t *testing.T) {
 	idxTools := strings.Index(out, "## Tools")
 	idxSkills := strings.Index(out, "## Skills")
 	idxMem := strings.Index(out, "## Memory")
-	if !(idxTools < idxSkills && idxSkills < idxMem) {
+	if idxTools >= idxSkills || idxSkills >= idxMem {
 		t.Errorf("section order wrong: tools=%d skills=%d mem=%d",
 			idxTools, idxSkills, idxMem)
 	}
@@ -79,13 +79,11 @@ func TestAssembleStalenessNoteOnExpired(t *testing.T) {
 	cfg := baseCfg()
 	past := time.Now().Add(-72 * time.Hour)
 	recs := []knowledge.Record{{
-		Entry: knowledge.Entry{
-			Name:      "stale",
-			Modified:  past,
-			ExpiresAt: past,
-			Priority:  3,
-		},
-		Body: "old fact",
+		Name:      "stale",
+		Modified:  past,
+		ExpiresAt: past,
+		Priority:  3,
+		Body:      "old fact",
 	}}
 	out := assemble(cfg, nil, "", recs, nil)
 	if !strings.Contains(out, "expired") {
@@ -96,13 +94,11 @@ func TestAssembleStalenessNoteOnExpired(t *testing.T) {
 func TestAssembleNoStalenessForLive(t *testing.T) {
 	cfg := baseCfg()
 	recs := []knowledge.Record{{
-		Entry: knowledge.Entry{
-			Name:      "fresh",
-			Modified:  time.Now(),
-			ExpiresAt: time.Now().Add(24 * time.Hour),
-			Priority:  3,
-		},
-		Body: "today fact",
+		Name:      "fresh",
+		Modified:  time.Now(),
+		ExpiresAt: time.Now().Add(24 * time.Hour),
+		Priority:  3,
+		Body:      "today fact",
 	}}
 	out := assemble(cfg, nil, "", recs, nil)
 	if strings.Contains(out, "expired") {
@@ -131,8 +127,8 @@ func TestAssembleBudgetDropsMemoriesFirst(t *testing.T) {
 	cfg.ToolDescChars = 40
 	bigBody := strings.Repeat("memory-content ", 50)
 	recs := []knowledge.Record{
-		{Entry: knowledge.Entry{Name: "a", Modified: time.Now(), Priority: 3}, Body: bigBody},
-		{Entry: knowledge.Entry{Name: "b", Modified: time.Now(), Priority: 3}, Body: bigBody},
+		{Name: "a", Modified: time.Now(), Priority: 3, Body: bigBody},
+		{Name: "b", Modified: time.Now(), Priority: 3, Body: bigBody},
 	}
 	skills := "calc: commit (prompt)"
 	out := assemble(cfg, nil, skills, recs, nil)
@@ -163,8 +159,8 @@ func TestAssembleTruncatesRecordBody(t *testing.T) {
 	cfg.MemoryBodyChars = 400
 	body := strings.Repeat("ab ", 667)[:2000] // 2000-char word-aligned body
 	recs := []knowledge.Record{{
-		Entry: knowledge.Entry{Name: "big", Modified: time.Now(), Priority: 3},
-		Body:  body,
+		Name: "big", Modified: time.Now(), Priority: 3,
+		Body: body,
 	}}
 	out := assemble(cfg, nil, "", recs, nil)
 
@@ -190,8 +186,8 @@ func TestAssembleKeepsFullRecordBodyUnbounded(t *testing.T) {
 	cfg.MemoryBodyChars = 0 // unbounded
 	body := strings.Repeat("alpha beta ", 200)
 	recs := []knowledge.Record{{
-		Entry: knowledge.Entry{Name: "big", Modified: time.Now(), Priority: 3},
-		Body:  body,
+		Name: "big", Modified: time.Now(), Priority: 3,
+		Body: body,
 	}}
 	out := assemble(cfg, nil, "", recs, nil)
 	if !strings.Contains(out, strings.TrimSpace(body)) {

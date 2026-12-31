@@ -1,8 +1,9 @@
 package loop
 
-import "slices"
-
-import "strings"
+import (
+	"slices"
+	"strings"
+)
 
 // doneSignalToken is the exact sentinel the model may emit to declare an
 // open-ended task complete. Matched case-insensitively as an inline tag.
@@ -20,14 +21,14 @@ func detectDoneSignal(s string) bool {
 	}
 	cleaned := stripFencedCode(s)
 	last := strings.ToLower(lastNonEmptyLine(cleaned))
-	idx := strings.LastIndex(last, doneSignalToken)
-	if idx < 0 {
+	_, after, ok := strings.CutLast(last, doneSignalToken)
+	if !ok {
 		return false
 	}
 	// the sentinel must close the line — only trailing whitespace/punctuation
 	// may follow. prose after it ("...done means finished, but...") is the model
 	// talking about the tag, not emitting it as a terminal signal.
-	rest := strings.TrimRight(last[idx+len(doneSignalToken):], " \t.!?)\"'`*")
+	rest := strings.TrimRight(after, " \t.!?)\"'`*")
 	return rest == ""
 }
 

@@ -55,6 +55,7 @@ func LoadContextFiles(cwd, beeHome string) []ContextFile {
 func tryLoad(dir string) (ContextFile, bool) {
 	for _, name := range candidateNames {
 		p := filepath.Join(dir, name)
+		//nolint:gosec // path is dir joined with a fixed candidate filename
 		b, err := os.ReadFile(p)
 		if err == nil {
 			abs, _ := filepath.Abs(p)

@@ -16,7 +16,7 @@ func TestMergeBack_CountsWorkerCommits(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer wt.Cleanup()
+	defer func() { _ = wt.Cleanup() }()
 	if err := os.WriteFile(filepath.Join(wt.Path, "done.txt"), []byte("committed"), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -47,7 +47,7 @@ func TestMergeBack_FromSubdir(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Create from subdir: %v", err)
 	}
-	defer wt.Cleanup()
+	defer func() { _ = wt.Cleanup() }()
 	if _, err := os.Stat(filepath.Join(sub, ".git")); err == nil {
 		t.Fatal("subdir grew a .git")
 	}

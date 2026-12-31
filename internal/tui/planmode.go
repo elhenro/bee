@@ -42,7 +42,7 @@ type PlanModeModel struct {
 
 // NewPlanModeModel returns a fresh, inactive picker.
 func NewPlanModeModel(styles Styles) PlanModeModel {
-	return PlanModeModel{optionList: optionList{styles: &styles}}
+	return PlanModeModel{styles: &styles}
 }
 
 // Show opens the picker. Focus defaults to the trailing "keep scouting" option

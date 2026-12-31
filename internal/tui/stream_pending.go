@@ -20,10 +20,8 @@ func (r *StreamRenderer) SetLiveTail(useID, text string) {
 	r.tailID, r.tailText = useID, text
 }
 
-// in-flight calls: the `● Verb  args` a finished card opens with, bullet
-// pulsing honey. frame drives the pulse between deltas
-func (r *StreamRenderer) RenderPendingTools(uses []types.ToolUse, frame int) string {
-	r.pendingFrame = frame
+// in-flight calls: the `● Verb  args` a finished card opens with.
+func (r *StreamRenderer) RenderPendingTools(uses []types.ToolUse, _ int) string {
 	var heads, ids []string
 	for _, u := range uses {
 		// escalate hands control back, it isn't running

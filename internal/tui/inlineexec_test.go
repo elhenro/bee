@@ -18,6 +18,7 @@ type fakeShell struct {
 func (f *fakeShell) Spec() llm.ToolSpec {
 	return llm.ToolSpec{Name: "bash", Description: "fake"}
 }
+
 func (f *fakeShell) Run(ctx context.Context, in map[string]any) (tools.Result, error) {
 	f.gotCmd, _ = in["command"].(string)
 	return tools.Result{Content: f.out, IsError: f.isErr}, f.err

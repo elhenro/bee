@@ -45,7 +45,8 @@ func TestSysPromptCacheKey_SeesSameLengthEdits(t *testing.T) {
 	if k("skill-a") == k("skill-b") {
 		t.Error("same-length manifest edit must change the key")
 	}
-	if k("skill-a") != k("skill-a") {
+	a, b := k("skill-a"), k("skill-a")
+	if a != b {
 		t.Error("key must be stable for identical input")
 	}
 }
