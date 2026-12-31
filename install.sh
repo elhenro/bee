@@ -131,7 +131,8 @@ build_from_source() {
         git clone --depth=1 "https://github.com/${REPO}.git" "$tmpdir/src" >/dev/null
         src="$tmpdir/src"
     fi
-    (cd "$src" && go build -trimpath -ldflags "-s -w" -tags browser -o "$dest" ./cmd/bee) || err "go build failed"
+    sha=$(git -C "$src" rev-parse --short HEAD 2>/dev/null || echo dev)
+    (cd "$src" && go build -trimpath -ldflags "-s -w -X main.commit=$sha" -tags browser -o "$dest" ./cmd/bee) || err "go build failed"
 }
 
 install_binary() {
