@@ -32,7 +32,7 @@ import (
 //  4. tool manifest (≤2 lines per tool, respects ToolDescChars budget)
 //  5. skills manifest (one line per skill, raw input)
 //  6. knowledge blocks (with staleness note when expired)
-//  7. behavioral nudge
+//  7. behavioral nudge (efficiency, reasons, untrusted-content policy)
 //
 // budget enforcement: if total exceeds SystemPromptBudget, sections are
 // dropped in this priority order — last in, first out:
@@ -62,7 +62,7 @@ func AssembleWithDynamic(
 
 	rules := caveman.Rules(level)
 	identity := identityBlock(cwd, level)
-	discipline := join(efficiencyRules(), learnRules(cfg.Memory.Enabled))
+	discipline := join(efficiencyRules(), learnRules(cfg.Memory.Enabled), untrustedRules())
 	toolMan := toolsManifest(regToolSpecs, cfg.ToolDescChars)
 
 	// knowledge + skills + context are the trimmable sections; render then enforce budget.

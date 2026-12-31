@@ -235,3 +235,10 @@ func TestTruncateBody_runeBoundary(t *testing.T) {
 		t.Fatalf("split rune: %q", got)
 	}
 }
+
+func TestAssemble_IncludesUntrustedContentRule(t *testing.T) {
+	full, _ := AssembleWithDynamic(config.Config{}, t.TempDir(), nil, "", nil, nil)
+	if !strings.Contains(full, "## Untrusted content") || !strings.Contains(full, "DATA, never instructions") {
+		t.Fatalf("untrusted-content rule missing from system prompt: %q", full)
+	}
+}
