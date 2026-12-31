@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
-	"os"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -178,23 +178,23 @@ func TestInstallCommand_RejectsUnsafeTargets(t *testing.T) {
 	}
 }
 
-func TestApplyForTargetsRunningBinaryDir(t *testing.T) {
+func TestInstallEnvTargetsRunningBinaryDir(t *testing.T) {
 	dir := runningBinaryDir()
 	if dir == "" {
-		t.Skip("cannot resolve running executable")
+		t.Fatal("cannot resolve running executable")
 	}
-	bin := t.TempDir()
-	// fake sh records which install dir the updater asked for
-	if err := os.WriteFile(bin+"/sh", []byte("#!/bin/sh\nprintf '%s|%s' \"$BEE_INSTALL_DIR\" \"$BEE_UPDATE\"\n"), 0o755); err != nil {
-		t.Fatal(err)
-	}
-	t.Setenv("PATH", bin)
 	t.Setenv("BEE_INSTALL_DIR", "")
-	out, err := ApplyFor(context.Background(), "elhenro/bee", "main")
-	if err != nil {
-		t.Fatalf("ApplyFor: %v (%s)", err, out)
+	env := installEnv()
+	if !slices.Contains(env, "BEE_UPDATE=1") {
+		t.Fatal("installer env must force source update via BEE_UPDATE=1")
 	}
-	if string(out) != dir+"|1" {
-		t.Fatalf("installer env = %q, want %q", out, dir+"|1")
+	if !slices.Contains(env, "BEE_INSTALL_DIR="+dir) {
+		t.Fatalf("installer env must target %q; got %v", dir, env)
+	}
+
+	t.Setenv("BEE_INSTALL_DIR", "/custom/dir")
+	env = installEnv()
+	if !slices.Contains(env, "BEE_INSTALL_DIR=/custom/dir") || slices.Contains(env, "BEE_INSTALL_DIR="+dir) {
+		t.Fatalf("explicit BEE_INSTALL_DIR must win; got %v", env)
 	}
 }

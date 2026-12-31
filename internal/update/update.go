@@ -163,20 +163,23 @@ func ApplyFor(ctx context.Context, repo, branch string) ([]byte, error) {
 		return nil, err
 	}
 	cmd := exec.CommandContext(ctx, "sh", "-c", line) //nolint:gosec // runs the generated install command
-	// Install over the binary running this update (e.g. ~/.local/bin) instead
-	// of the installer default /usr/local/bin, which may be a different copy
-	// or require sudo. An explicit BEE_INSTALL_DIR wins.
-	env := os.Environ()
-	// update installs the latest branch source, not the last tagged release
-	// the probe does not compare against.
-	env = append(env, "BEE_UPDATE=1")
+	cmd.Env = installEnv()
+	return cmd.CombinedOutput()
+}
+
+// installEnv is the subprocess environment for the installer: BEE_UPDATE=1
+// builds the latest branch source (not the last tagged release the probe does
+// not compare against), and BEE_INSTALL_DIR points at the directory of the
+// running binary (e.g. ~/.local/bin) instead of /usr/local/bin, which may be a
+// different copy or require sudo. An explicit BEE_INSTALL_DIR wins.
+func installEnv() []string {
+	env := append(os.Environ(), "BEE_UPDATE=1")
 	if os.Getenv("BEE_INSTALL_DIR") == "" {
 		if dir := runningBinaryDir(); dir != "" {
 			env = append(env, "BEE_INSTALL_DIR="+dir)
 		}
 	}
-	cmd.Env = env
-	return cmd.CombinedOutput()
+	return env
 }
 
 // runningBinaryDir resolves the directory of the current executable, following
