@@ -222,7 +222,7 @@ func (r *StreamRenderer) RenderMessageDetail(m types.Message, full bool) string 
 
 // NewStreamRenderer builds a renderer. width is the wrap target; pass 0 for
 // glamour's default (80). Loader style is taken from BEE_LOADER (see
-// ParseLoaderStyle); unset → the busy-row spinner, "random" → random pick.
+// ParseLoaderStyle); unset → the busy-row spinner, retired styles → the bee loader.
 func NewStreamRenderer(styles Styles, width int) *StreamRenderer {
 	if width <= 0 {
 		width = 80

@@ -152,7 +152,7 @@ func (s *tuiSide) SetBrowserEnabled(on bool) (string, error) {
 	cfg := &s.m.eng.Cfg
 	if on {
 		if _, err := browser.DetectChrome(cfg.Browser.ChromePath); err != nil {
-			return "", fmt.Errorf("browser: %w (install Chrome/Chromium or set [browser] chrome_path)", err)
+			return "", fmt.Errorf("browser: %w (build with -tags browser, install Chrome/Chromium, or set [browser] chrome_path)", err)
 		}
 	}
 	prev := cfg.Browser.Enabled

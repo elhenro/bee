@@ -163,7 +163,7 @@ func snapshotResult(ctx context.Context, s *Session, prefix string) tools.Result
 	if err != nil {
 		return tools.Result{Content: err.Error(), IsError: true}
 	}
-	return tools.Result{Content: prefix + snap}
+	return tools.Result{Content: tools.WrapUntrusted(prefix + snap)}
 }
 
 func runSnapshot(ctx context.Context, s *Session, _ map[string]any) tools.Result {
@@ -179,7 +179,7 @@ func runConsole(_ context.Context, s *Session, _ map[string]any) tools.Result {
 	for _, m := range msgs {
 		fmt.Fprintf(&b, "[%s] %s\n", m.Level, m.Text)
 	}
-	return tools.Result{Content: strings.TrimRight(b.String(), "\n")}
+	return tools.Result{Content: tools.WrapUntrusted(strings.TrimRight(b.String(), "\n"))}
 }
 
 func runClick(ctx context.Context, s *Session, in map[string]any) tools.Result {
@@ -216,7 +216,7 @@ func screenshotRunner(vc visionClient) func(context.Context, *Session, map[strin
 		if err != nil {
 			return tools.Result{Content: "vision: " + err.Error(), IsError: true}
 		}
-		return tools.Result{Content: desc}
+		return tools.Result{Content: tools.WrapUntrusted(desc)}
 	}
 }
 

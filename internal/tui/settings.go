@@ -32,7 +32,7 @@ var settingsRows = []settingsRow{
 	{key: "show_call_detail", label: "tool call detail", desc: "whole command or args under each labeled tool call"},
 	{key: "highlight", label: "syntax highlight", desc: "color code in diffs, file content, and bash commands"},
 	{key: "shell_bang_silent", label: "!shell stays local", desc: "!cmd runs without forwarding output to the LLM (!! inverts)"},
-	{key: "show_banner", label: "intro animation", desc: "braille startup animation (applies on next launch)"},
+	{key: "show_banner", label: "startup banner", desc: "bee version banner at startup (applies on next launch)"},
 	{key: "show_loader", label: "spinner animation", desc: "animated spinner while generating (off = static mark)"},
 	{key: "show_bee", label: "status: bee mark", desc: "⬢ mark beside the context figure in the status line"},
 	{key: "show_context_pct", label: "status: context %", desc: "context-window fill label (ctx 12%)"},

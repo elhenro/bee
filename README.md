@@ -158,8 +158,9 @@ On by default for the worker, scout, and queen roles (including queen-spawned hi
 ## Browser tools
 
 Browser tools are opt-in at build time: build with `-tags browser` (the
-install script does). Default builds stay lean and return a clear error if
-browser support is requested.
+install script and release binaries do). Default builds stay lean; enabling
+`[browser]` without the tag leaves the tools unregistered, and the TUI tools
+toggle reports that browser support was not built in.
 
 Enable in `~/.bee/config.toml`:
 

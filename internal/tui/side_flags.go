@@ -135,8 +135,7 @@ func (s *tuiSide) GetHighlight() bool        { return s.getFlag(flagHighlight) }
 func (s *tuiSide) SetShellBangSilent(v bool) error { return s.setFlag(flagShellBangSilent, v) }
 func (s *tuiSide) GetShellBangSilent() bool        { return s.getFlag(flagShellBangSilent) }
 
-// SetShowBanner toggles the startup intro animation + bee logo. Takes effect
-// on the next launch (intro is one-shot).
+// SetShowBanner toggles the startup banner. Takes effect on the next launch.
 func (s *tuiSide) SetShowBanner(v bool) error { return s.setFlag(flagShowBanner, v) }
 func (s *tuiSide) GetShowBanner() bool        { return s.getFlag(flagShowBanner) }
 

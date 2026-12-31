@@ -742,6 +742,22 @@ func TestModel_FlushStripsFlushedPrefix(t *testing.T) {
 
 // The static banner is anchored in scrollback once, before the first flushed
 // message; later flushes must not repeat it.
+func TestModel_FlushAnchorsBannerBeforeWidthKnown(t *testing.T) {
+	m := newTestModel(t)
+	m.showBanner = true
+	m.width = 0
+	m.messages = append(m.messages, types.Message{
+		Role:    types.RoleUser,
+		Content: []types.ContentBlock{{Type: types.BlockText, Text: "hi"}},
+	})
+	if cmd := m.flush(); cmd == nil {
+		t.Fatal("flush should print banner + message")
+	}
+	if !m.bannerDone {
+		t.Fatal("banner must anchor on the first flush even before width is known")
+	}
+}
+
 func TestModel_FlushAnchorsBannerOnce(t *testing.T) {
 	m := newTestModel(t)
 	m.width = 80

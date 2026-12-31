@@ -33,7 +33,10 @@ func (m *Model) flush() tea.Cmd {
 	// flushed message, then it is never drawn in the live region again.
 	var texts []string
 	if !m.bannerDone {
-		if m.showBanner && m.width > 0 {
+		if m.showBanner {
+			// width 0 (a flush before WindowSizeMsg) renders the label
+			// unpadded instead of dropping the banner; it must still anchor
+			// before the first message so scrollback order stays correct.
 			texts = append(texts, buildIntroBannerLine(m.width, true))
 		}
 		m.bannerDone = true

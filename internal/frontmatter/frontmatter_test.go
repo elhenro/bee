@@ -151,3 +151,19 @@ func TestBlockScalarStripsCommonIndent(t *testing.T) {
 		t.Errorf("indent not stripped: %q", got.Prompt)
 	}
 }
+
+func TestSequenceItemExtraSpacesKeepMappingAlignment(t *testing.T) {
+	var got struct {
+		Steps []struct {
+			ID   string `yaml:"id"`
+			Tool string `yaml:"tool"`
+		} `yaml:"steps"`
+	}
+	src := "steps:\n  -   id: a\n      tool: read\n  - id: b\n    tool: bash\n"
+	if err := Unmarshal([]byte(src), &got); err != nil {
+		t.Fatal(err)
+	}
+	if len(got.Steps) != 2 || got.Steps[0].ID != "a" || got.Steps[0].Tool != "read" || got.Steps[1].ID != "b" || got.Steps[1].Tool != "bash" {
+		t.Fatalf("steps = %+v", got.Steps)
+	}
+}

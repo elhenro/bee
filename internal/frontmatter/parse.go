@@ -89,10 +89,12 @@ func (p *parser) parseSeq(indent int) ([]any, error) {
 			break
 		}
 		lineNo := p.i + 1
-		rest := ""
-		if len(content) > 2 {
-			rest = content[2:]
+		raw := ""
+		if len(content) > 1 {
+			raw = content[1:]
 		}
+		rest := strings.TrimLeft(raw, " ")
+		offset := len(content) - len(rest) // column where the item content starts
 		if rest == "" {
 			p.i++
 			p.skipBlank()
@@ -112,7 +114,7 @@ func (p *parser) parseSeq(indent int) ([]any, error) {
 		if _, _, ok, err := splitMapping(rest); err != nil {
 			return nil, fmt.Errorf("line %d: %w", lineNo, err)
 		} else if ok {
-			keyIndent := indent + 2
+			keyIndent := indent + offset
 			p.lines[p.i] = strings.Repeat(" ", keyIndent) + rest
 			v, err := p.parseMap(keyIndent)
 			if err != nil {

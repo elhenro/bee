@@ -191,9 +191,8 @@ func runTUIWithSession(resumeID, seedPrompt string) {
 		return toolsFor(wcwd, eng.Cfg, eng.Provider)
 	}
 
-	// Startup intro animation is non-blocking: tui.RunWithCommandsAndKeyMap
-	// wires it into the bubbletea model when cfg.ShowBanner is true, so the
-	// user can already type while frames advance.
+	// Startup banner: tui.RunWithCommandsAndKeyMap wires cfg.ShowBanner into
+	// the bubbletea model; the banner anchors in scrollback on first flush.
 	//
 	// Build the slash command registry up front so callers/plugins can
 	// extend it before tui.Run kicks off. NewModel auto-seeds one too,

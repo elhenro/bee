@@ -163,7 +163,7 @@ type Side interface {
 	SetShowLoaderIn(v bool) error
 	SetShowLoaderOut(v bool) error
 	SetShowLoaderRate(v bool) error
-	// SetShowBanner toggles the startup intro animation + bee logo. Persists.
+	// SetShowBanner toggles the startup banner. Persists.
 	// Takes effect on next launch (intro is one-shot).
 	SetShowBanner(v bool) error
 	GetShowBanner() bool

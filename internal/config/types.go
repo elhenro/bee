@@ -47,9 +47,8 @@ type Config struct {
 	// from os.Getenv(provider.EnvKey). Not persisted to disk.
 	APIKey string `toml:"-"`
 
-	// ShowBanner controls the ASCII/emoji bee logo printed at TUI startup
-	// AND the braille intro animation. Toggle via /settings; takes effect
-	// on next launch (intro is a one-shot startup animation).
+	// ShowBanner controls the centered "⬢ bee vX" banner printed once at
+	// TUI startup. Toggle via /settings; takes effect on next launch.
 	ShowBanner bool `toml:"show_banner"`
 
 	// ShowLoader controls the motion of the busy indicator while the model

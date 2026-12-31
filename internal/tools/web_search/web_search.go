@@ -23,6 +23,10 @@ const maxSearchResponseBytes = 4 << 20
 // instead of rebuilt per search.
 var client = &http.Client{Timeout: 15 * time.Second}
 
+// searchEndpoint is the Brave web-search URL; a var so tests can point it at
+// a local server.
+var searchEndpoint = "https://api.search.brave.com/res/v1/web/search"
+
 // Config holds web_search configuration.
 type Config struct {
 	Enabled bool `toml:"enabled"`
@@ -91,7 +95,7 @@ func (t *Tool) Run(ctx context.Context, input map[string]any) (tools.Result, err
 
 	// Build request URL
 	encodedQuery := url.QueryEscape(query)
-	reqURL := fmt.Sprintf("https://api.search.brave.com/res/v1/web/search?q=%s&count=%d", encodedQuery, count)
+	reqURL := fmt.Sprintf("%s?q=%s&count=%d", searchEndpoint, encodedQuery, count)
 
 	// Create request
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, reqURL, nil)
